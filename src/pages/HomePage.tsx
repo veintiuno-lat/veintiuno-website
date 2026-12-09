@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Cpu, KeyRound, Plus, Search, Store } from "lucide-react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 
 import { useAnalytics } from "../hooks/use-analytics";
 
@@ -57,56 +57,8 @@ const globePoints: GlobePoint[] = communities.map((c) => ({
 const withImages = communities.filter((c) => c.backgroundImage && c.avatarImage);
 
 // ---------------------------------------------------------------------------
-// Hero: aurora on Ink, the 21 supergraphic, a collage of community photos at different depths.
+// Hero: aurora on Ink, the 21 supergraphic, and the 3D globe of every community.
 // ---------------------------------------------------------------------------
-
-const collage = [
-  { x: "0%", y: "2%", w: "w-48", depth: 0.5, r: -4 },
-  { x: "46%", y: "16%", w: "w-44", depth: 1, r: 3 },
-  { x: "10%", y: "50%", w: "w-40", depth: 0.75, r: 2 },
-];
-
-function CollagePhoto({
-  f,
-  i,
-  progress,
-  mx,
-  my,
-}: {
-  f: (typeof collage)[number];
-  i: number;
-  progress: ReturnType<typeof useScroll>["scrollYProgress"];
-  mx: ReturnType<typeof useSpring>;
-  my: ReturnType<typeof useSpring>;
-}) {
-  const c = withImages[i % withImages.length];
-  const reduce = useReducedMotion();
-  const y = useTransform(progress, [0, 1], [0, reduce ? 0 : -260 * f.depth]);
-  const px = useTransform(mx, (v) => v * 24 * f.depth);
-  const py = useTransform(my, (v) => v * 24 * f.depth);
-  return (
-    <motion.div className={`absolute ${f.w}`} style={{ left: f.x, top: f.y, y }}>
-      <motion.div
-        style={{ x: px, y: py, rotate: f.r }}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 + i * 0.12, ease }}
-      >
-        <Link
-          to={`/community/${c.id}`}
-          className='group block overflow-hidden rounded-xl border border-white/10 bg-ink-800 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.8)]'
-        >
-          <img src={c.backgroundImage} alt='' className='aspect-[4/5] w-full object-cover transition duration-700 ease-brand group-hover:scale-105' />
-          <span className='scrim absolute inset-0' />
-          <span className='absolute inset-x-3 bottom-3 flex items-center gap-2'>
-            <CommunityAvatar community={c} className='h-7 w-7 shrink-0 text-xs ring-white/80' />
-            <span className='truncate text-sm font-semibold text-white'>{c.title}</span>
-          </span>
-        </Link>
-      </motion.div>
-    </motion.div>
-  );
-}
 
 function Hero({ onCta }: { onCta: (a: string, d: string) => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -115,20 +67,13 @@ function Hero({ onCta }: { onCta: (a: string, d: string) => void }) {
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "30%"]);
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-15%"]);
   const fade = useTransform(scrollYProgress, [0.35, 0.9], [1, reduce ? 1 : 0]);
-  const mxRaw = useMotionValue(0);
-  const myRaw = useMotionValue(0);
-  const mx = useSpring(mxRaw, { stiffness: 60, damping: 20 });
-  const my = useSpring(myRaw, { stiffness: 60, damping: 20 });
+  const globeY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-12%"]);
+  const navigate = useNavigate();
 
   return (
     <section
       ref={ref}
       className='on-dark relative isolate flex min-h-[calc(100svh-56px)] items-center overflow-hidden bg-ink-950 lg:min-h-[calc(100svh-72px)]'
-      onPointerMove={(e) => {
-        if (reduce || e.pointerType !== "mouse") return;
-        mxRaw.set(e.clientX / window.innerWidth - 0.5);
-        myRaw.set(e.clientY / window.innerHeight - 0.5);
-      }}
     >
       <motion.div className='absolute inset-0 -z-20' style={{ y: bgY }}>
         <Aurora />
@@ -136,7 +81,7 @@ function Hero({ onCta }: { onCta: (a: string, d: string) => void }) {
       {/* Both digits whole, trimmed only at the bottom */}
       <Supergraphic21 className='-bottom-[10%] right-[2%] -z-10 w-[min(92vw,58rem)]' />
 
-      <div className='wrap-wide grid grid-cols-1 items-center gap-12 py-16 lg:grid-cols-[1.35fr_0.65fr]'>
+      <div className='wrap-wide grid grid-cols-1 items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr]'>
         <motion.div style={{ y: textY, opacity: fade }}>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className='eyebrow mb-6'>
             La red bitcoiner de Latinoamérica
@@ -189,11 +134,18 @@ function Hero({ onCta }: { onCta: (a: string, d: string) => void }) {
           </motion.dl>
         </motion.div>
 
-        <div className='relative hidden h-[32rem] lg:block'>
-          {collage.map((f, i) => (
-            <CollagePhoto key={i} f={f} i={i} progress={scrollYProgress} mx={mx} my={my} />
-          ))}
-        </div>
+        <motion.div
+          style={{ y: globeY }}
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, delay: 0.3, ease }}
+          className='relative hidden lg:block'
+        >
+          <Globe className='mx-auto aspect-square w-full max-w-[36rem]' points={globePoints} onSelect={(p) => navigate(`/community/${p.id}`)} />
+          <p className='pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.2em] text-gray-500'>
+            Arrastrá para girar · tocá para visitar
+          </p>
+        </motion.div>
       </div>
     </section>
   );
