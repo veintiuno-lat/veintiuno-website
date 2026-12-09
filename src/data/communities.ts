@@ -74,10 +74,7 @@ export const communities: Community[] = [
     title: "La IslaBTC",
     description:
       "Comunidad enfocada en el debate y aprendizaje sobre Bitcoin, surge a partir de la Comunidad Cuba Bitcoin. A través de cursos y encuentros presenciales en La Isla de la Juventud, para ayudar a que más personas conozcan y utilicen bitcoin e incentivar el logro de una economía circular.",
-    // NOTE: Original link (https://delgado74.github.io/laislabtc/) returns 404.
-    // Link removed until official replacement is provided.
-    link: undefined,
-    linkUnavailable: "https://delgado74.github.io/laislabtc/", // Preserved for reference
+    link: "https://laislabtc.org",
     latitude: 21.885807,
     longitude: -82.811984,
     country: "Cuba",
