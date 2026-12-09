@@ -218,6 +218,7 @@ export const communities: Community[] = [
     country: "Argentina",
     city: "Resistencia, Chaco",
     avatarImage: "/images/community-images/bitcoin-nea.jpg",
+    backgroundImage: "/images/community-images/bitcoin-nea-bg.jpg",
     cruzade: true,
     squadId: "escuadroncillo",
   },
