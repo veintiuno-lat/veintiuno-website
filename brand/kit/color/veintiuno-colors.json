@@ -1,0 +1,113 @@
+{
+  "colors": [
+    {
+      "name": "Bitcoin Orange",
+      "hex": "#F7931A",
+      "rgb": "247 147 26",
+      "cmyk": "0 40 89 3",
+      "note": "Nearest Pantone 1495 C"
+    },
+    {
+      "name": "Veintiuno Black",
+      "hex": "#171717",
+      "rgb": "23 23 23",
+      "cmyk": "0 0 0 91",
+      "note": "Print solids: rich black 60 40 40 100"
+    },
+    {
+      "name": "White",
+      "hex": "#FFFFFF",
+      "rgb": "255 255 255",
+      "cmyk": "0 0 0 0",
+      "note": "Paper white in print"
+    },
+    {
+      "name": "Orange Light",
+      "hex": "#FFA940",
+      "note": "Gradient end, hover on dark"
+    },
+    {
+      "name": "Orange Dark",
+      "hex": "#E6820A",
+      "note": "Hover and pressed fills"
+    },
+    {
+      "name": "Orange Text",
+      "hex": "#A85A00",
+      "note": "Small orange text on white, 5.1 : 1"
+    },
+    {
+      "name": "Gold",
+      "hex": "#FFD93D",
+      "cmyk": "0 15 76 0",
+      "note": "Aurora glow, highlights, awards"
+    },
+    {
+      "name": "Coral",
+      "hex": "#FF6B6B",
+      "cmyk": "0 58 58 0",
+      "note": "Warm gradient start, alerts, live"
+    },
+    {
+      "name": "Teal",
+      "hex": "#4ECDC4",
+      "cmyk": "62 0 4 20",
+      "note": "Success, online nodes, contrast accent"
+    },
+    {
+      "name": "Ink",
+      "hex": "#0A0A0A",
+      "note": "Aurora base"
+    },
+    {
+      "name": "Black 900",
+      "hex": "#171717",
+      "note": "Text, dark surfaces"
+    },
+    {
+      "name": "Gray 800",
+      "hex": "#262626",
+      "note": "Dark borders"
+    },
+    {
+      "name": "Gray 700",
+      "hex": "#404040",
+      "note": "Secondary buttons"
+    },
+    {
+      "name": "Gray 600",
+      "hex": "#525252",
+      "note": "Body secondary"
+    },
+    {
+      "name": "Gray 500",
+      "hex": "#737373",
+      "note": "Captions (min.)"
+    },
+    {
+      "name": "Gray 400",
+      "hex": "#A3A3A3",
+      "note": "Text on dark, dividers"
+    },
+    {
+      "name": "Gray 300",
+      "hex": "#D4D4D4",
+      "note": "Borders"
+    },
+    {
+      "name": "Gray 200",
+      "hex": "#E5E5E5",
+      "note": "Hairlines"
+    },
+    {
+      "name": "Gray 100",
+      "hex": "#F5F5F5",
+      "note": "Soft surfaces"
+    },
+    {
+      "name": "Gray 50",
+      "hex": "#FAFAFA",
+      "note": "Page background"
+    }
+  ]
+}
