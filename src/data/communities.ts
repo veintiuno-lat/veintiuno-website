@@ -28,6 +28,22 @@ export const communities: Community[] = [
     squadId: null,
   },
   {
+    id: "bitcoin-life-panama",
+    title: "Bitcoin Life Panamá",
+    description:
+      "Iniciativa de base dedicada a construir la economía circular Bitcoin más fuerte de Panamá y Latinoamérica. Conectamos comercios, turistas y comunidades locales a través de educación, onboarding de comercios, turismo Bitcoin-friendly y herramientas prácticas para que pagar con Bitcoin (especialmente vía Lightning) sea simple y accesible para todos.",
+    link: "https://linktr.ee/BitcoinLifeLatam",
+    linkTwitter: "https://x.com/BTClifePanama",
+    linkEmail: "bitcoinlifelatam@gmail.com",
+    lnAddress: "bitcoinlife@walletofsatoshi.com",
+    latitude: 8.982379,
+    longitude: -79.519870,
+    country: "Panamá",
+    city: "Ciudad de Panamá",
+    avatarImage: "/images/community-images/bitcoin-life-panama.jpg",
+    squadId: null,
+  },
+  {
     id: "bitcoin-santa-ana",
     title: "Bitcoin Santa Ana",
     description:
