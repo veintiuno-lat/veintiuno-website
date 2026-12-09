@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart, Zap, Users, Target } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Heart, Zap, Users, Target, MapPin } from "lucide-react";
 
 import SEOHead from "../components/seo/SEOHead";
 import PageHero from "../components/layout/PageHero";
@@ -8,7 +8,8 @@ import { Reveal, Stagger, StaggerItem, AnimatedCounter } from "../components/mot
 import { CtaBand, SectionHeader } from "../components/ui/Section";
 
 import { breadcrumbSchema, organizationSchema } from "@/lib/schema";
-import { communities } from "../data/communities";
+import { communities, getCommunityById } from "../data/communities";
+import { CommunityAvatar } from "../components/cards/CommunityCard";
 import { soldiers } from "../data/soldiers";
 import { cards } from "../data/cards";
 import { countries } from "../data/countries";
@@ -18,6 +19,7 @@ const AboutPage: React.FC = () => {
     { name: "Inicio", url: "/" },
     { name: "Sobre nosotros", url: "/sobre-nosotros" },
   ];
+  const laCrypta = getCommunityById("la-crypta");
 
   const totalMembers = communities.reduce((acc, c) => {
     const n =
@@ -204,6 +206,89 @@ const AboutPage: React.FC = () => {
           </Stagger>
         </div>
       </section>
+
+      {/* Ally: La Crypta (facts from lacrypta.ar and our community record) */}
+      {laCrypta && (
+        <section aria-labelledby='la-crypta' className='bg-gray-50 py-20 md:py-28'>
+          <div className='wrap grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16'>
+            <Reveal distance={20} duration={0.5}>
+              <Link to='/community/la-crypta' className='card card-hover group relative block overflow-hidden'>
+                <img
+                  src={laCrypta.backgroundImage}
+                  alt='El espacio de La Crypta en Belgrano, Buenos Aires'
+                  loading='lazy'
+                  decoding='async'
+                  className='aspect-[4/3] w-full object-cover transition duration-700 ease-brand group-hover:scale-105'
+                />
+                <span className='absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/80 to-transparent p-5 pt-16'>
+                  <CommunityAvatar community={laCrypta} className='h-12 w-12 shrink-0 text-lg ring-white/80' />
+                  <span>
+                    <span className='block font-black text-white'>La Crypta</span>
+                    <span className='flex items-center gap-1 text-sm text-gray-300'>
+                      <MapPin className='h-3.5 w-3.5' /> Villanueva 1367, Belgrano, CABA
+                    </span>
+                  </span>
+                </span>
+              </Link>
+            </Reveal>
+
+            <div>
+              <SectionHeader eyebrow='Aliado' title='La Crypta' id='la-crypta' className='!mb-6' />
+              <Reveal distance={20} duration={0.5}>
+                <div className='max-w-[60ch] space-y-5 text-lg leading-relaxed text-gray-700'>
+                  <p>
+                    <strong className='text-ink-800'>La Crypta</strong> es la comunidad bitcoiner de Belgrano, Buenos Aires, activa desde{" "}
+                    {laCrypta.foundation} y con {laCrypta.peopleCount} bitcoiners. Nació como un espacio para aprender Bitcoin haciendo,
+                    con una idea simple: <em>“la experiencia es la mejor maestra”</em>.
+                  </p>
+                  <p>
+                    Lo que empezó como encuentros hoy son coworks, hackatones y proyectos open source sobre Bitcoin, Lightning y Nostr.
+                    Es una de las comunidades de la cruzada y apoya a Veintiuno.
+                  </p>
+                </div>
+              </Reveal>
+
+              <Stagger stagger={0.06} className='mt-8 grid grid-cols-1 gap-3'>
+                {[
+                  { title: "Aprender", text: "Educación práctica y autocustodia: tomar el control de las propias llaves." },
+                  { title: "Construir", text: "Código, hackatones y experiencia real sobre Bitcoin, Lightning y Nostr." },
+                  { title: "Conectar", text: "Encuentros, coworks y vínculos dentro de la comunidad bitcoiner." },
+                ].map((p) => (
+                  <StaggerItem key={p.title} className='card flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:gap-4'>
+                    <div className='shrink-0 font-black text-ink-800 sm:w-24'>{p.title}</div>
+                    <p className='text-sm leading-relaxed text-gray-600'>{p.text}</p>
+                  </StaggerItem>
+                ))}
+              </Stagger>
+
+              <div className='mt-8 flex flex-wrap items-center gap-3'>
+                <a href='https://lacrypta.ar' target='_blank' rel='noopener noreferrer' className='btn btn-md btn-dark'>
+                  Visitar lacrypta.ar <ArrowUpRight className='h-4 w-4' />
+                </a>
+                <Link to='/community/la-crypta' className='btn btn-md btn-secondary'>
+                  Ver en el directorio
+                </Link>
+              </div>
+              <ul className='mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm'>
+                {[
+                  { href: "https://eventos.lacrypta.ar", label: "Eventos" },
+                  { href: "https://lacrypta.dev", label: "Hackatones (lacrypta.dev)" },
+                  { href: "https://github.com/lacrypta", label: "GitHub" },
+                  { href: "https://x.com/LaCryptaOk", label: "X" },
+                  { href: "https://www.youtube.com/@LaCryptaOk", label: "YouTube" },
+                  { href: "https://discord.lacrypta.ar", label: "Discord" },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} target='_blank' rel='noopener noreferrer' className='link'>
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <CtaBand
