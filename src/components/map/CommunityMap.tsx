@@ -57,7 +57,7 @@ function FlyToSelected({ point }: { point?: MapPoint }) {
   return null;
 }
 
-/** Dark, interactive map for any set of geo points (communities, meetups, cards). */
+/** Light, interactive map for any set of geo points (communities, meetups, cards). */
 export default function CommunityMap({
   points,
   selectedId,
@@ -78,7 +78,7 @@ export default function CommunityMap({
   const center: [number, number] = [points[0].lat, points[0].lng];
 
   return (
-    <div className={cn("vn-map relative isolate overflow-hidden rounded-3xl border border-white/10", className)}>
+    <div className={cn("vn-map relative isolate overflow-hidden rounded-xl border border-gray-200 bg-gray-100", className)}>
       <MapContainer
         center={center}
         zoom={4}
@@ -87,7 +87,7 @@ export default function CommunityMap({
         className='h-full w-full'
         attributionControl
       >
-        {/* OSM raster tiles turned dark via CSS filter (.vn-map) — no API key needed */}
+        {/* OSM raster tiles, neutralized via CSS filter (.vn-map) so orange pins carry the color; no API key */}
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -106,17 +106,17 @@ export default function CommunityMap({
             <Popup closeButton={false}>
               <div className='flex w-56 items-center gap-3'>
                 {p.image ? (
-                  <img src={p.image} alt='' className='h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-bitcoin/40' />
+                  <img src={p.image} alt='' className='h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-gray-200' />
                 ) : (
-                  <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bitcoin/20 font-bold text-bitcoin'>
+                  <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bitcoin/[0.16] font-bold text-orange-text'>
                     {p.title[0]}
                   </div>
                 )}
                 <div className='min-w-0'>
-                  <div className='truncate font-semibold text-white'>{p.title}</div>
-                  {p.subtitle && <div className='truncate text-xs text-gray-400'>{p.subtitle}</div>}
+                  <div className='truncate font-semibold text-ink-800'>{p.title}</div>
+                  {p.subtitle && <div className='truncate text-xs text-gray-600'>{p.subtitle}</div>}
                   {p.href && (
-                    <Link to={p.href} className='mt-1 inline-flex items-center gap-1 text-xs font-semibold !text-bitcoin'>
+                    <Link to={p.href} className='mt-1 inline-flex items-center gap-1 text-xs font-semibold !text-orange-text'>
                       Ver más <ArrowUpRight className='h-3 w-3' />
                     </Link>
                   )}
@@ -126,8 +126,6 @@ export default function CommunityMap({
           </Marker>
         ))}
       </MapContainer>
-      {/* Vignette to blend into the page */}
-      <div aria-hidden='true' className='pointer-events-none absolute inset-0 z-[400] rounded-3xl shadow-[inset_0_0_80px_rgba(7,7,10,0.9)]' />
     </div>
   );
 }

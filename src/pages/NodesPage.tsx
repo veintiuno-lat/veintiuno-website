@@ -1,9 +1,14 @@
 import React from "react";
 import { Server, Zap, Wallet, Network } from "lucide-react";
 import SEOHead from "../components/seo/SEOHead";
-import { MissionHero, StepList } from "../components/mission";
-import { Reveal } from "../components/motion";
-import { CtaBand, SectionHeader } from "../components/ui/Section";
+import { GuideLayout, GuideSection, MissionHero, StepList, type TocItem } from "../components/mission";
+import { CtaBand } from "../components/ui/Section";
+
+const crumbs = [{ name: "Inicio", url: "/" }, { name: "Misión" }, { name: "Nodos" }];
+const toc: TocItem[] = [
+  { id: "un-nodo-por-comunidad", label: "Un nodo por comunidad" },
+  { id: "el-kit", label: "El kit" },
+];
 
 const NodesPage: React.FC = () => {
   return (
@@ -28,28 +33,18 @@ const NodesPage: React.FC = () => {
           badge='Misión · Nodos'
           title='Nodos'
           subtitle='Multiplicar nodos de Bitcoin en Latinoamérica'
-          variant='ember'
+          crumbs={crumbs}
         />
 
-        {/* Intro */}
-        <section className='mx-auto max-w-4xl px-5 py-24 md:px-8 md:py-32'>
-          <Reveal>
-            <h2 className='display text-[clamp(2rem,10.5vw,3rem)] text-white md:text-7xl'>
-              Empezamos con <span className='text-gradient'>1 nodo</span> por
-              comunidad
-            </h2>
-            <p className='mt-8 text-xl leading-relaxed text-gray-300 md:text-2xl'>
+        <GuideLayout toc={toc}>
+          <GuideSection id='un-nodo-por-comunidad' eyebrow='El plan' title='Empezamos con 1 nodo por comunidad'>
+            <p className='lede max-w-2xl'>
               Comenzando por los líderes de cada comunidad. Y sumando nodos en
               el camino hasta tener una red distribuida en toda la región.
             </p>
-          </Reveal>
-        </section>
+          </GuideSection>
 
-        {/* Steps section */}
-        <section className='pb-8'>
-          <div className='mx-auto max-w-3xl px-5 md:px-8'>
-            <SectionHeader eyebrow='El kit' title='Cada comunidad recibe' align='center' />
-
+          <GuideSection id='el-kit' eyebrow='El kit' title='Cada comunidad recibe'>
             <StepList
               steps={[
                 {
@@ -78,8 +73,8 @@ const NodesPage: React.FC = () => {
                 },
               ]}
             />
-          </div>
-        </section>
+          </GuideSection>
+        </GuideLayout>
 
         {/* Closing CTA */}
         <CtaBand

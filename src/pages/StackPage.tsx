@@ -1,12 +1,25 @@
 import React from "react";
 import { Cpu } from "lucide-react";
 import SEOHead from "../components/seo/SEOHead";
-import { MissionHero, StepCard } from "../components/mission";
-import { Reveal, Stagger, StaggerItem } from "../components/motion";
-import { CtaBand, SectionHeader } from "../components/ui/Section";
+import { Callout, GuideLayout, GuideSection, MissionHero, StepCard, type TocItem } from "../components/mission";
+import { Stagger, StaggerItem } from "../components/motion";
+import { CtaBand } from "../components/ui/Section";
 
-const infoBox = "rounded-2xl border border-white/10 bg-white/[0.03] p-6";
-const code = "rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-base text-bitcoin";
+const infoBox = "rounded-xl border border-gray-200 bg-gray-50 p-4 md:p-6";
+const boxTitle = "mb-4 text-lg font-extrabold tracking-tight text-ink-800";
+const steps = "list-decimal space-y-3 pl-6 marker:font-semibold marker:text-orange-text";
+const code = "rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 font-mono text-[0.9em] text-ink-800";
+
+const crumbs = [{ name: "Inicio", url: "/" }, { name: "Misión" }, { name: "Stack" }];
+const toc: TocItem[] = [
+  { id: "hardware", label: "0 · El hardware" },
+  { id: "umbrel", label: "1 · Umbrel" },
+  { id: "nodo-bitcoin", label: "2 · Nodo Bitcoin" },
+  { id: "nodo-lightning", label: "3 · Nodo Lightning" },
+  { id: "alby-hub", label: "4 · Alby Hub" },
+  { id: "lawallet", label: "5 · LaWallet" },
+  { id: "resultado-final", label: "Resultado final" },
+];
 
 const StackPage: React.FC = () => {
   return (
@@ -34,32 +47,27 @@ const StackPage: React.FC = () => {
           badge='Misión · Stack'
           title='Stack'
           subtitle='Tu nodo. Tu dinero. Tus reglas.'
-          variant='dark'
+          crumbs={crumbs}
         />
 
-        {/* Intro */}
-        <section className='mx-auto max-w-4xl px-5 py-20 md:px-8 md:py-24'>
-          <Reveal>
-            <div className='flex flex-col gap-6 text-xl leading-relaxed text-gray-300 md:text-2xl'>
-              <p>
-                Correr tu propio nodo es el acto máximo de soberanía en
-                Bitcoin. No dependés de terceros para validar tus
-                transacciones, no confiás en nadie —{" "}
-                <strong className='text-white'>verificás todo vos mismo</strong>.
-              </p>
-              <p>
-                El stack completo son <strong className='text-bitcoin'>5 pasos</strong>:
-                una mini PC como hardware, y 4 aplicaciones que te dan control
-                total sobre tu dinero.
-              </p>
-            </div>
-          </Reveal>
-        </section>
+        <GuideLayout toc={toc}>
+          <div className='flex max-w-2xl flex-col gap-5 text-lg leading-relaxed text-gray-700 md:text-xl'>
+            <p>
+              Correr tu propio nodo es el acto máximo de soberanía en
+              Bitcoin. No dependés de terceros para validar tus
+              transacciones, no confiás en nadie —{" "}
+              <strong className='font-semibold text-ink-800'>verificás todo vos mismo</strong>.
+            </p>
+            <p>
+              El stack completo son <strong className='font-semibold text-ink-800'>5 pasos</strong>:
+              una mini PC como hardware, y 4 aplicaciones que te dan control
+              total sobre tu dinero.
+            </p>
+          </div>
 
-        {/* Paso 0: Hardware */}
-        <section className='py-4 md:py-6'>
           <StepCard
             step={0}
+            id='hardware'
             title='El Hardware'
             logo='/logos/umbrel.png'
             logoAlt='Hardware'
@@ -71,12 +79,12 @@ const StackPage: React.FC = () => {
             </p>
             <div className={infoBox}>
               <div className='flex items-center gap-3 mb-4'>
-                <Cpu className='w-6 h-6 text-bitcoin' />
-                <h3 className='text-xl font-bold text-white'>
+                <Cpu aria-hidden='true' className='h-5 w-5 text-gray-500' />
+                <h3 className='text-lg font-extrabold tracking-tight text-ink-800'>
                   Requerimientos mínimos
                 </h3>
               </div>
-              <ul className='space-y-2'>
+              <ul className='list-disc space-y-2 pl-6 marker:text-gray-400'>
                 <li>
                   <strong>CPU:</strong> Intel N100 / AMD equivalente
                   (cualquier mini PC moderna)
@@ -98,24 +106,21 @@ const StackPage: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <p className='text-gray-400'>
-              Opciones populares: <strong className='text-white'>Beelink Mini S12</strong>,
+            <p className='text-base text-gray-600'>
+              Opciones populares: <strong>Beelink Mini S12</strong>,
               Intel NUC, o cualquier mini PC con las specs de arriba.
               Presupuesto: ~USD 150-250.
             </p>
             {/* NOTE: Beelink link (https://www.bee-link.com/collections/mini-s-series) removed - returns 404 */}
           </StepCard>
-        </section>
 
-        {/* Paso 1: Umbrel */}
-        <section className='py-4 md:py-6'>
-          <StepCard step={1} title='Umbrel' logo='/logos/umbrel.png'>
+          <StepCard step={1} id='umbrel' title='Umbrel' logo='/logos/umbrel.png'>
             <p>
               <a
                 href='https://umbrel.com'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='text-bitcoin link-underline font-semibold'
+                className='link'
               >
                 Umbrel
               </a>{" "}
@@ -124,17 +129,17 @@ const StackPage: React.FC = () => {
               Bitcoin, Lightning, y más.
             </p>
             <div className={infoBox}>
-              <h3 className='mb-4 text-xl font-bold text-white'>
+              <h3 className={boxTitle}>
                 Instalación
               </h3>
-              <ol className='list-inside list-decimal space-y-3 marker:font-display marker:text-bitcoin'>
+              <ol className={steps}>
                 <li>
                   Descargá Umbrel OS desde{" "}
                   <a
                     href='https://umbrel.com/umbrelos'
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='text-bitcoin link-underline'
+                    className='link'
                   >
                     umbrel.com/umbrelos
                   </a>
@@ -145,7 +150,7 @@ const StackPage: React.FC = () => {
                     href='https://etcher.balena.io'
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='text-bitcoin link-underline'
+                    className='link'
                   >
                     Balena Etcher
                   </a>
@@ -168,17 +173,14 @@ const StackPage: React.FC = () => {
               nodo. Desde ahí vas a instalar las aplicaciones siguientes.
             </p>
           </StepCard>
-        </section>
 
-        {/* Paso 2: Bitcoin Node */}
-        <section className='py-4 md:py-6'>
-          <StepCard step={2} title='Nodo Bitcoin' logo='/logos/bitcoin.png'>
+          <StepCard step={2} id='nodo-bitcoin' title='Nodo Bitcoin' logo='/logos/bitcoin.png'>
             <p>
               <a
                 href='https://bitcoin.org/en/bitcoin-core/'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='text-bitcoin link-underline font-semibold'
+                className='link'
               >
                 Bitcoin Core
               </a>{" "}
@@ -187,10 +189,10 @@ const StackPage: React.FC = () => {
               verificás la cadena completa vos mismo.
             </p>
             <div className={infoBox}>
-              <h3 className='mb-4 text-xl font-bold text-white'>
+              <h3 className={boxTitle}>
                 Instalación
               </h3>
-              <ol className='list-inside list-decimal space-y-3 marker:font-display marker:text-bitcoin'>
+              <ol className={steps}>
                 <li>
                   En Umbrel, andá a la <strong>App Store</strong>
                 </li>
@@ -208,22 +210,18 @@ const StackPage: React.FC = () => {
                 </li>
               </ol>
             </div>
-            <div className='rounded-2xl border border-bitcoin/30 bg-bitcoin/[0.07] p-6'>
-              <p className='text-gray-200'>
-                ⏳ <strong>Paciencia:</strong> La sincronización inicial
-                descarga y verifica toda la historia de Bitcoin (~600 GB). No
-                apagues la mini PC durante este proceso. Después de la
-                primera sincronización, se mantiene actualizado en tiempo
-                real.
-              </p>
-            </div>
+            <Callout tone='warning' label='Paciencia'>
+              La sincronización inicial
+              descarga y verifica toda la historia de Bitcoin (~600 GB). No
+              apagues la mini PC durante este proceso. Después de la
+              primera sincronización, se mantiene actualizado en tiempo
+              real.
+            </Callout>
           </StepCard>
-        </section>
 
-        {/* Paso 3: Lightning Node */}
-        <section className='py-4 md:py-6'>
           <StepCard
             step={3}
+            id='nodo-lightning'
             title='Nodo Lightning'
             logo='/logos/lightning.svg'
             logoAlt='Lightning Network (LND)'
@@ -233,7 +231,7 @@ const StackPage: React.FC = () => {
                 href='https://lightning.network'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='text-bitcoin link-underline font-semibold'
+                className='link'
               >
                 Lightning Network
               </a>{" "}
@@ -242,10 +240,10 @@ const StackPage: React.FC = () => {
               canales, y participar en la red de pagos.
             </p>
             <div className={infoBox}>
-              <h3 className='mb-4 text-xl font-bold text-white'>
+              <h3 className={boxTitle}>
                 Instalación
               </h3>
-              <ol className='list-inside list-decimal space-y-3 marker:font-display marker:text-bitcoin'>
+              <ol className={steps}>
                 <li>
                   En Umbrel App Store, buscá{" "}
                   <strong>"Lightning Node"</strong> (
@@ -253,7 +251,7 @@ const StackPage: React.FC = () => {
                     href='https://github.com/lightningnetwork/lnd'
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='text-bitcoin link-underline'
+                    className='link'
                   >
                     LND
                   </a>
@@ -270,35 +268,30 @@ const StackPage: React.FC = () => {
                 </li>
               </ol>
             </div>
-            <div className='rounded-2xl border border-sky-400/25 bg-sky-400/[0.06] p-6'>
-              <p className='text-gray-200'>
-                💡 <strong>Tip:</strong> Para abrir canales necesitás sats
-                on-chain. Empezá con 1-2 canales hacia nodos bien conectados
-                (ej:{" "}
-                <a
-                  href='https://amboss.space'
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='text-sky-300 link-underline'
-                >
-                  Amboss
-                </a>{" "}
-                te ayuda a encontrar buenos peers). Con el tiempo podés
-                agregar más liquidez.
-              </p>
-            </div>
+            <Callout tone='tip' label='Tip'>
+              Para abrir canales necesitás sats
+              on-chain. Empezá con 1-2 canales hacia nodos bien conectados
+              (ej:{" "}
+              <a
+                href='https://amboss.space'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='link'
+              >
+                Amboss
+              </a>{" "}
+              te ayuda a encontrar buenos peers). Con el tiempo podés
+              agregar más liquidez.
+            </Callout>
           </StepCard>
-        </section>
 
-        {/* Paso 4: Alby Hub */}
-        <section className='py-4 md:py-6'>
-          <StepCard step={4} title='Alby Hub' logo='/logos/alby-hub.png'>
+          <StepCard step={4} id='alby-hub' title='Alby Hub' logo='/logos/alby-hub.png'>
             <p>
               <a
                 href='https://getalby.com'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='text-bitcoin link-underline font-semibold'
+                className='link'
               >
                 Alby Hub
               </a>{" "}
@@ -308,10 +301,10 @@ const StackPage: React.FC = () => {
               recibir pagos con tu propia Lightning Address.
             </p>
             <div className={infoBox}>
-              <h3 className='mb-4 text-xl font-bold text-white'>
+              <h3 className={boxTitle}>
                 Instalación
               </h3>
-              <ol className='list-inside list-decimal space-y-3 marker:font-display marker:text-bitcoin'>
+              <ol className={steps}>
                 <li>
                   En Umbrel App Store, buscá <strong>"Alby Hub"</strong> e
                   instalalo
@@ -328,13 +321,13 @@ const StackPage: React.FC = () => {
                   )
                 </li>
                 <li>
-                  Instalá la <strong className='text-white'>extensión de Alby</strong>{" "}
+                  Instalá la <strong>extensión de Alby</strong>{" "}
                   desde la{" "}
                   <a
                     href='https://getalby.com'
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='text-bitcoin link-underline'
+                    className='link'
                   >
                     página principal de Alby
                   </a>{" "}
@@ -350,34 +343,29 @@ const StackPage: React.FC = () => {
               <p className='mt-4'>
                 <a
                   href='/guias/alby-hub-en-umbrel'
-                  className='text-bitcoin link-underline'
+                  className='link'
                 >
                   Ver la guía completa con capturas →
                 </a>
               </p>
             </div>
-            <div className='rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.06] p-6'>
-              <p className='text-gray-200'>
-                🔑 <strong>¿Por qué Alby?</strong> Sin Alby, tu nodo
-                Lightning solo es accesible desde la interfaz de Umbrel en tu
-                red local. Alby te permite usar tu nodo desde cualquier
-                lugar, conectar apps externas, y recibir pagos con una
-                Lightning Address — todo apuntando a TU nodo, no a un
-                custodio.
-              </p>
-            </div>
+            <Callout tone='note' label='¿Por qué Alby?'>
+              Sin Alby, tu nodo
+              Lightning solo es accesible desde la interfaz de Umbrel en tu
+              red local. Alby te permite usar tu nodo desde cualquier
+              lugar, conectar apps externas, y recibir pagos con una
+              Lightning Address — todo apuntando a TU nodo, no a un
+              custodio.
+            </Callout>
           </StepCard>
-        </section>
 
-        {/* Paso 5: LaWallet */}
-        <section className='py-4 md:py-6'>
-          <StepCard step={5} title='LaWallet' logo='/logos/lawallet.jpg'>
+          <StepCard step={5} id='lawallet' title='LaWallet' logo='/logos/lawallet.jpg'>
             <p>
               <a
                 href='https://lawallet.io'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='text-bitcoin link-underline font-semibold'
+                className='link'
               >
                 LaWallet
               </a>{" "}
@@ -386,17 +374,17 @@ const StackPage: React.FC = () => {
               da una experiencia de pago simple, rápida y soberana.
             </p>
             <div className={infoBox}>
-              <h3 className='mb-4 text-xl font-bold text-white'>
+              <h3 className={boxTitle}>
                 Configuración
               </h3>
-              <ol className='list-inside list-decimal space-y-3 marker:font-display marker:text-bitcoin'>
+              <ol className={steps}>
                 <li>
                   Descargá LaWallet desde{" "}
                   <a
                     href='https://lawallet.io'
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='text-bitcoin link-underline'
+                    className='link'
                   >
                     lawallet.io
                   </a>{" "}
@@ -419,62 +407,58 @@ const StackPage: React.FC = () => {
                 </li>
               </ol>
             </div>
-            <div className='rounded-2xl border border-violet-400/25 bg-violet-400/[0.06] p-6'>
-              <p className='text-gray-200'>
-                🔗 <strong>El poder del NWC:</strong> LaWallet no custodia
-                tus fondos. Se conecta a tu Alby Hub que se conecta a tu nodo
-                Lightning que se conecta a tu nodo Bitcoin. Cadena completa
-                de soberanía: vos controlás cada eslabón.
-              </p>
-            </div>
+            <Callout tone='note' label='El poder del NWC'>
+              LaWallet no custodia
+              tus fondos. Se conecta a tu Alby Hub que se conecta a tu nodo
+              Lightning que se conecta a tu nodo Bitcoin. Cadena completa
+              de soberanía: vos controlás cada eslabón.
+            </Callout>
           </StepCard>
-        </section>
 
-        {/* Resultado Final */}
-        <section className='relative overflow-hidden py-24 md:py-32'>
-          <div aria-hidden='true' className='absolute left-1/2 top-1/3 -z-10 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.07),transparent)]' />
-          <div className='mx-auto max-w-4xl px-5 md:px-8'>
-            <SectionHeader
-              eyebrow='Resultado final'
-              title='Tu stack soberano'
-              description='Con estos 5 pasos tenés un stack soberano completo.'
-              align='center'
-            />
-
-            <Stagger stagger={0.1} className='flex flex-col items-center gap-2'>
+          <GuideSection
+            id='resultado-final'
+            eyebrow='Resultado final'
+            title='Tu stack soberano'
+          >
+            <p className='lede max-w-2xl'>Con estos 5 pasos tenés un stack soberano completo.</p>
+            <Stagger stagger={0.06} className='mt-10 flex max-w-md flex-col items-stretch gap-2'>
               {[
                 { logo: "/logos/lawallet.jpg", name: "LaWallet", desc: "Tu wallet diaria", connector: "NWC" },
                 { logo: "/logos/alby-hub.png", name: "Alby Hub", desc: "Puente al mundo", connector: "↕" },
                 { logo: "/logos/lightning.svg", name: "Lightning Node", desc: "Pagos instantáneos", connector: "↕" },
                 { logo: "/logos/bitcoin.png", name: "Bitcoin Node", desc: "Validación soberana", connector: "↕" },
                 { logo: "/logos/umbrel.png", name: "Umbrel", desc: "Sistema operativo", connector: "↕" },
-                { emoji: "🖥️", name: "Mini PC", desc: "Tu hardware" },
+                { name: "Mini PC", desc: "Tu hardware" },
               ].map((layer, idx) => (
                 <React.Fragment key={layer.name}>
-                  <StaggerItem className='w-full max-w-md'>
-                    <div className='surface surface-hover flex items-center gap-4 px-5 py-4 hover:-translate-y-0.5'>
+                  <StaggerItem distance={20}>
+                    <div className='card flex items-center gap-4 px-5 py-4'>
                       {layer.logo ? (
-                        <img src={layer.logo} alt={layer.name} loading='lazy' decoding='async' className='h-10 w-10 shrink-0 rounded-xl ring-1 ring-white/10' />
+                        <img src={layer.logo} alt={layer.name} loading='lazy' decoding='async' className='h-10 w-10 shrink-0 rounded-lg ring-1 ring-gray-200' />
                       ) : (
-                        <span className='flex h-10 w-10 shrink-0 items-center justify-center text-2xl'>{layer.emoji}</span>
+                        <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600'>
+                          <Cpu aria-hidden='true' className='h-5 w-5' />
+                        </span>
                       )}
                       <div className='min-w-0'>
-                        <div className='font-bold text-white'>{layer.name}</div>
-                        <div className='text-sm text-gray-400'>{layer.desc}</div>
+                        <div className='font-extrabold tracking-tight text-ink-800'>{layer.name}</div>
+                        <div className='text-sm text-gray-600'>{layer.desc}</div>
                       </div>
-                      <span className='ml-auto font-display text-lg text-bitcoin/70'>{String(5 - idx).padStart(2, "0")}</span>
+                      <span aria-hidden='true' className='ml-auto font-display text-2xl leading-none text-gray-300'>
+                        {String(5 - idx).padStart(2, "0")}
+                      </span>
                     </div>
                   </StaggerItem>
-                  {idx < 5 && (
-                    <StaggerItem>
-                      <div className='font-mono text-sm text-bitcoin/70'>{layer.connector}</div>
+                  {layer.connector && (
+                    <StaggerItem distance={20} className='text-center font-mono text-sm text-gray-500'>
+                      {layer.connector}
                     </StaggerItem>
                   )}
                 </React.Fragment>
               ))}
             </Stagger>
-          </div>
-        </section>
+          </GuideSection>
+        </GuideLayout>
 
         <CtaBand
           title="Don't trust, verify"

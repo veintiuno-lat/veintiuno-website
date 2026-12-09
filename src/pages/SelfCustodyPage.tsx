@@ -1,9 +1,14 @@
 import React from "react";
 import { Wallet, Link2, ArrowUpRight, Server, KeyRound } from "lucide-react";
 import SEOHead from "../components/seo/SEOHead";
-import { MissionHero, StepList } from "../components/mission";
-import { Reveal } from "../components/motion";
-import { CtaBand, SectionHeader } from "../components/ui/Section";
+import { GuideLayout, GuideSection, MissionHero, StepList, type TocItem } from "../components/mission";
+import { CtaBand } from "../components/ui/Section";
+
+const crumbs = [{ name: "Inicio", url: "/" }, { name: "Misión" }, { name: "Auto custodia" }];
+const toc: TocItem[] = [
+  { id: "la-experiencia", label: "Empezar por la experiencia" },
+  { id: "la-rampa", label: "La rampa progresiva" },
+];
 
 const SelfCustodyPage: React.FC = () => {
   return (
@@ -28,29 +33,19 @@ const SelfCustodyPage: React.FC = () => {
           badge='Misión · Auto Custodia'
           title='Auto Custodia'
           subtitle='Plan progresivo desde 0 hasta soberanía total'
-          variant='sunrise'
+          crumbs={crumbs}
         />
 
-        {/* Intro */}
-        <section className='mx-auto max-w-4xl px-5 py-24 md:px-8 md:py-32'>
-          <Reveal>
-            <h2 className='display text-[clamp(2rem,10.5vw,3rem)] text-white md:text-7xl'>
-              Empezamos a través de la{" "}
-              <span className='text-gradient'>experiencia</span>
-            </h2>
-            <p className='mt-8 text-xl leading-relaxed text-gray-300 md:text-2xl'>
+        <GuideLayout toc={toc}>
+          <GuideSection id='la-experiencia' eyebrow='El enfoque' title='Empezamos a través de la experiencia'>
+            <p className='lede max-w-2xl'>
               Haciendo una rampa progresiva desde la experiencia, se onboardea
               al usuario con herramientas simples. Cada paso reduce la confianza
               en terceros y aumenta tu soberanía.
             </p>
-          </Reveal>
-        </section>
+          </GuideSection>
 
-        {/* Progressive steps */}
-        <section className='pb-8'>
-          <div className='mx-auto max-w-3xl px-5 md:px-8'>
-            <SectionHeader eyebrow='5 pasos' title='La rampa progresiva' align='center' />
-
+          <GuideSection id='la-rampa' eyebrow='5 pasos' title='La rampa progresiva'>
             <StepList
               steps={[
                 {
@@ -90,10 +85,9 @@ const SelfCustodyPage: React.FC = () => {
                 },
               ]}
             />
-          </div>
-        </section>
+          </GuideSection>
+        </GuideLayout>
 
-        {/* Closing */}
         <CtaBand
           title='Cada paso te acerca a la verdadera soberanía'
           description='El último escalón es tu propio nodo. Te mostramos cómo armarlo.'

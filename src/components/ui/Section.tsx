@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SplitText } from "@/components/motion";
+import { CoinDot, Supergraphic21 } from "@/components/brand";
 
 interface SectionHeaderProps {
   eyebrow?: string;
@@ -10,31 +11,38 @@ interface SectionHeaderProps {
   description?: React.ReactNode;
   link?: { to: string; label: string };
   align?: "left" | "center";
+  /** Close the headline with the coin (one per page). */
+  coin?: boolean;
+  /** Heading id, for the wiki contents list and #links. */
+  id?: string;
   className?: string;
 }
 
-export function SectionHeader({ eyebrow, title, description, link, align = "left", className }: SectionHeaderProps) {
+/** Section opener: overline, display title, optional lede and "see all" link. Adapts to `.on-dark`. */
+export function SectionHeader({ eyebrow, title, description, link, align = "left", coin, id, className }: SectionHeaderProps) {
   return (
     <div
       className={cn(
-        "mb-12 flex flex-col gap-6 md:mb-16",
+        "mb-10 flex flex-col gap-6 md:mb-14",
         align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between",
         className
       )}
     >
       <div className={cn("max-w-3xl", align === "center" && "mx-auto")}>
-        {eyebrow && <div className='eyebrow mb-5'>{eyebrow}</div>}
-        {/* Fluid on phones (long single words like "ORGANIZADORES" must fit 320px), 3rem from ~460px up */}
-        <SplitText text={title} className='display text-[clamp(2rem,10.5vw,3rem)] text-white md:text-6xl lg:text-7xl' />
-        {description && <p className='mt-5 text-lg leading-relaxed text-gray-400'>{description}</p>}
+        {eyebrow && <div className='eyebrow mb-4'>{eyebrow}</div>}
+        <div id={id} className='scroll-mt-28'>
+          <SplitText
+            text={title}
+            className='display text-[clamp(2.25rem,9vw,3rem)] text-foreground md:text-6xl'
+            suffix={coin ? <CoinDot /> : undefined}
+          />
+        </div>
+        {description && <p className='lede mt-4'>{description}</p>}
       </div>
       {link && (
-        <Link
-          to={link.to}
-          className='group inline-flex shrink-0 items-center gap-2 text-sm font-semibold uppercase tracking-widest text-bitcoin'
-        >
+        <Link to={link.to} className='btn-link group inline-flex shrink-0 items-center gap-2 self-start md:self-auto'>
           {link.label}
-          <ArrowRight className='h-4 w-4 transition-transform group-hover:translate-x-1' />
+          <ArrowRight className='h-4 w-4 transition-transform duration-300 ease-brand group-hover:translate-x-1' />
         </Link>
       )}
     </div>
@@ -48,31 +56,48 @@ interface CtaBandProps {
   className?: string;
 }
 
+/**
+ * Solid Bitcoin Orange band for short, loud moments (manual ch. 08): black text, the dark button
+ * (main action on orange) and the 21 in black at the edge, both digits whole.
+ */
 export function CtaBand({ title, description, action, className }: CtaBandProps) {
   const button = (
-    <span className='btn btn-md btn-primary'>
+    <>
       {action.label} <ArrowRight className='h-4 w-4' />
-    </span>
+    </>
   );
   return (
-    <section className={cn("px-5 py-24 md:px-8", className)}>
-      <div className='relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-bitcoin/30 bg-gradient-to-br from-[#2a1500] via-ink-900 to-ink-950 px-8 py-16 text-center md:px-16 md:py-20'>
-        <div aria-hidden='true' className='absolute -top-40 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.3),transparent)]' />
-        <div aria-hidden='true' className='grid-lines absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]' />
-        <div className='relative'>
-          <SplitText text={title} className='display mx-auto max-w-3xl text-4xl text-white md:text-6xl' />
-          {description && <p className='mx-auto mt-5 max-w-xl text-lg text-gray-300'>{description}</p>}
-          <div className='mt-10 flex justify-center'>
+    <section className={cn("relative isolate overflow-hidden bg-bitcoin py-16 text-ink-800 md:py-20", className)}>
+      <Supergraphic21 tone='black' className='-z-10 right-[4%] top-[-10%] hidden h-[120%] w-auto xl:block' parallax={false} />
+      <div className='wrap'>
+        <div className='max-w-xl'>
+          <SplitText text={title} className='display text-[clamp(2.25rem,9vw,3rem)] text-ink-800 md:text-6xl' />
+          {description && <p className='mt-4 text-lg text-ink-800/80'>{description}</p>}
+          <div className='mt-8'>
             {action.external ? (
-              <a href={action.href} target='_blank' rel='noopener noreferrer'>
+              <a href={action.href} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-dark'>
                 {button}
               </a>
             ) : (
-              <Link to={action.href}>{button}</Link>
+              <Link to={action.href} className='btn btn-md btn-dark'>
+                {button}
+              </Link>
             )}
           </div>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** Wiki article section: an h2 with an id (for the "En esta página" list and #links), divided from the previous one. */
+export function ArticleSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className='border-t border-gray-200 pt-10 first:border-0 first:pt-0'>
+      <h2 id={id} className='mb-6 scroll-mt-28 text-3xl font-black tracking-tight text-ink-800'>
+        {title}
+      </h2>
+      {children}
     </section>
   );
 }

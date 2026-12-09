@@ -1,21 +1,7 @@
 import React, { useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  CalendarDays,
-  Globe,
-  Instagram,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Pickaxe,
-  Send,
-  Shield,
-  Users,
-  Youtube,
-} from "lucide-react";
+import { ArrowUpRight, Globe, Instagram, Mail, MessageCircle, Pencil, Flag as FlagIcon, Send, Youtube } from "lucide-react";
 import SEOHead from "../components/seo/SEOHead";
 import { getCommunityById, communities } from "../data/communities";
 import { squads } from "../data/squads";
@@ -32,10 +18,13 @@ import Breadcrumbs from "../components/Breadcrumbs";
 import CommunityCard, { CommunityAvatar, Flag } from "../components/cards/CommunityCard";
 import HoloCard from "../components/cards/HoloCard";
 import CommunityMap from "../components/map/CommunityMap";
-import { CtaBand, SectionHeader } from "../components/ui/Section";
-import ShaderBackdrop from "../components/three/ShaderBackdrop";
+import { ArticleSection, CtaBand } from "../components/ui/Section";
+import { Aurora } from "../components/brand";
+import { useActiveSection } from "@/hooks/use-active-section";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const REPO = "https://github.com/veintiuno-lat/veintiuno-website";
+const ADD_COMMUNITY_URL = `${REPO}/issues/new?template=add-community.yml`;
 
 type IconType = React.ComponentType<{ className?: string }>;
 
@@ -58,19 +47,28 @@ const CommunityPage: React.FC = () => {
   const heroRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.05, reduce ? 1.05 : 1.3]);
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "25%"]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-25%"]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduce ? 1 : 0]);
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-15%"]);
+  const contentOpacity = useTransform(scrollYProgress, [0.3, 0.95], [1, reduce ? 1 : 0]);
+
+  const communityCards = community ? getCardsByCommunity(community.id) : [];
+  const sections = [
+    { id: "sobre", label: "Sobre la comunidad" },
+    { id: "ubicacion", label: "Ubicación" },
+    ...(communityCards.length ? [{ id: "tarjetas", label: "Tarjetas" }] : []),
+    ...(communityEvents.length ? [{ id: "agenda", label: "Próximos eventos" }] : []),
+    { id: "ver-tambien", label: "Ver también" },
+  ];
+  const active = useActiveSection(sections.map((s) => s.id));
 
   if (!community) {
     return (
-      <section className='relative flex min-h-screen items-center justify-center overflow-hidden px-5'>
-        <ShaderBackdrop />
-        <div className='relative text-center'>
-          <h1 className='display mb-4 text-[clamp(2rem,10.5vw,3rem)] text-white md:text-7xl'>Comunidad no encontrada</h1>
-          <p className='mb-8 text-gray-400'>La comunidad que buscás no existe.</p>
-          <Link to='/communities' className='btn btn-md btn-primary !text-ink-950'>
+      <section ref={heroRef} className='on-dark relative isolate flex min-h-[70vh] items-center justify-center overflow-hidden px-4'>
+        <Aurora />
+        <div className='text-center'>
+          <h1 className='display-alt mb-4 text-5xl text-white md:text-7xl'>Comunidad no encontrada</h1>
+          <p className='mb-8 text-gray-400'>La comunidad que buscás no existe o cambió de dirección.</p>
+          <Link to='/communities' className='btn btn-md btn-primary'>
             Ver comunidades
           </Link>
         </div>
@@ -79,8 +77,9 @@ const CommunityPage: React.FC = () => {
   }
 
   const supportingSquad = community.squadId ? squads.find((s) => s.id === community.squadId) : null;
-  const communityCards = getCardsByCommunity(community.id);
   const nearby = communities.filter((c) => c.country === community.country && c.id !== community.id);
+  // When it's alone in its country, suggest other crusade communities instead.
+  const related = nearby.length ? nearby : communities.filter((c) => c.cruzade && c.id !== community.id).slice(0, 6);
   const country = getCountryByName(community.country);
 
   const socialLinks: { href: string; Icon: IconType; label: string }[] = [];
@@ -94,23 +93,43 @@ const CommunityPage: React.FC = () => {
   const crumbs = [
     { name: "Inicio", url: "/" },
     { name: "Comunidades", url: "/communities" },
+    ...(country ? [{ name: country.name, url: `/pais/${country.slug}` }] : []),
     { name: community.title, url: `/community/${community.id}` },
   ];
 
-  const facts = [
-    { icon: MapPin, label: "Ubicación", value: `${community.city}, ${community.country}` },
-    community.foundation && { icon: CalendarDays, label: "Fundada", value: String(community.foundation) },
-    community.peopleCount && { icon: Users, label: "Bitcoiners", value: String(community.peopleCount) },
-    { icon: Shield, label: "Cruzada", value: community.cruzade ? "Participa" : "Aún no" },
-  ].filter(Boolean) as { icon: IconType; label: string; value: string }[];
+  const facts: [string, React.ReactNode][] = [
+    [
+      "País",
+      country ? (
+        <Link to={`/pais/${country.slug}`} className='link inline-flex items-center gap-2'>
+          <Flag country={community.country} /> {community.country}
+        </Link>
+      ) : (
+        community.country
+      ),
+    ],
+    ["Ciudad", community.city ?? "—"],
+    ...(community.foundation ? [["Fundada", String(community.foundation)] as [string, React.ReactNode]] : []),
+    ...(community.peopleCount ? [["Bitcoiners", String(community.peopleCount)] as [string, React.ReactNode]] : []),
+    ["Cruzada", community.cruzade ? <span className='chip chip-orange'>Participa</span> : "Todavía no"],
+    ...(supportingSquad
+      ? [
+          [
+            "Escuadrón",
+            <Link key='sq' to={`/squad/${supportingSquad.id}`} className='link'>
+              {supportingSquad.name}
+            </Link>,
+          ] as [string, React.ReactNode],
+        ]
+      : []),
+    ...(communityCards.length ? [["Tarjetas", `${communityCards.length} obras`] as [string, React.ReactNode]] : []),
+  ];
 
   return (
     <>
       <SEOHead
         title={`${community.title} - Comunidad - Veintiuno`}
-        description={`Conocé ${community.title}, comunidad Bitcoin en ${
-          community.city || "ciudad"
-        }, ${community.country}. ${community.description.slice(0, 100)}`}
+        description={`Conocé ${community.title}, comunidad Bitcoin en ${community.city || "ciudad"}, ${community.country}. ${community.description.slice(0, 100)}`}
         keywords={[
           community.title,
           "comunidad bitcoin",
@@ -124,201 +143,236 @@ const CommunityPage: React.FC = () => {
         jsonLd={[communityPlaceSchema(community), breadcrumbSchema(crumbs)]}
       />
 
-      {/* Cinematic hero */}
-      <section ref={heroRef} className='relative isolate flex min-h-[88vh] items-end overflow-hidden pb-16 pt-32'>
+      {/* ---------- Hero: cover photo under the Ink scrim (or aurora), parallax ---------- */}
+      <section ref={heroRef} className='on-dark relative isolate flex min-h-[58vh] items-end overflow-hidden bg-ink-950 pb-12 pt-16 md:min-h-[64vh]'>
         <motion.div className='absolute inset-0 -z-20' style={{ y: bgY }}>
           {community.backgroundImage ? (
-            <motion.img src={community.backgroundImage} alt='' style={{ scale: bgScale }} className='h-full w-full object-cover' />
+            <>
+              <img src={community.backgroundImage} alt='' className='h-full w-full scale-110 object-cover' />
+              <div className='scrim absolute inset-0' />
+            </>
           ) : (
-            <ShaderBackdrop />
+            <Aurora />
           )}
         </motion.div>
-        <div aria-hidden='true' className='absolute inset-0 -z-10 bg-gradient-to-t from-ink-950 via-ink-950/70 to-ink-950/30' />
-        <div aria-hidden='true' className='absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_left,rgba(247,147,26,0.3),transparent_55%)]' />
-        <div aria-hidden='true' className='grain absolute inset-0 -z-10' />
 
-        <motion.div style={{ y: contentY, opacity: contentOpacity }} className='mx-auto w-full max-w-7xl px-5 md:px-8'>
-          <Breadcrumbs items={crumbs} />
-          <Link to='/communities' className='mt-6 inline-flex items-center gap-2 text-sm text-gray-300 transition hover:text-bitcoin'>
-            <ArrowLeft className='h-4 w-4' /> Todas las comunidades
-          </Link>
-          <div className='mt-8 flex flex-col gap-8 md:flex-row md:items-end'>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.7, rotate: -8 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.9, ease }}
-              className='relative shrink-0'
-            >
-              <div aria-hidden='true' className='absolute -inset-3 rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.4),transparent)]' />
-              <CommunityAvatar community={community} className='relative h-28 w-28 text-5xl ring-4 ring-bitcoin/60 md:h-40 md:w-40' />
+        <motion.div style={{ y: contentY, opacity: contentOpacity }} className='wrap'>
+          <Breadcrumbs items={crumbs} className='mb-8' />
+          <div className='flex flex-col gap-6 md:flex-row md:items-end'>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className='shrink-0'>
+              <CommunityAvatar community={community} className='h-24 w-24 text-4xl ring-4 ring-white md:h-32 md:w-32' />
             </motion.div>
-            <div className='min-w-0 flex-1'>
+            <div className='min-w-0'>
               <div className='mb-4 flex flex-wrap items-center gap-2'>
                 <span className='chip'>
                   <Flag country={community.country} />
                   {community.city}, {community.country}
                 </span>
-                {community.cruzade && <span className='eyebrow'>Cruzada 2025</span>}
+                {community.cruzade && <span className='chip chip-orange'>Cruzada Veintiuno</span>}
               </div>
-              <SplitText as='h1' text={community.title} className='display text-[clamp(2rem,10.5vw,3rem)] text-white md:text-7xl lg:text-8xl' delay={0.1} />
+              <SplitText as='h1' text={community.title} className='display text-[clamp(2.5rem,11vw,3.5rem)] text-white md:text-7xl' delay={0.1} />
             </div>
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.4, ease }}
-            className='mt-10 flex flex-wrap items-center gap-2'
-          >
-            {socialLinks.map(({ href, Icon, label }) => (
-              <a
-                key={href}
-                href={href}
-                target={href.startsWith("mailto:") ? undefined : "_blank"}
-                rel='noopener noreferrer'
-                className='inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink-950/60 px-4 py-2.5 text-sm font-medium text-white transition hover:border-bitcoin hover:text-bitcoin'
-              >
-                <Icon className='h-4 w-4' />
-                {label}
-              </a>
-            ))}
-            {community.lnAddress && <LnPayment lightningAddress={community.lnAddress} npub={community.npub} />}
-          </motion.div>
         </motion.div>
       </section>
 
-      {/* Bento */}
-      <section className='relative py-20'>
-        <div className='mx-auto grid grid-cols-1 max-w-7xl gap-5 px-5 md:px-8 lg:grid-cols-3'>
-          <Reveal className='surface p-8 md:p-10 lg:col-span-2'>
-            <div className='eyebrow mb-6'>Sobre la comunidad</div>
-            <p className='text-xl leading-relaxed text-gray-200 md:text-2xl'>{community.description}</p>
-            <p className='mt-6 text-gray-400'>
-              El objetivo: construir <strong className='text-white'>{community.title}</strong>, un movimiento para crear una
-              economía circular Bitcoin en {community.city || "su ciudad"}.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.1} className='surface grid grid-cols-2 gap-px overflow-hidden bg-white/5 p-0'>
-            {facts.map(({ icon: Icon, label, value }) => (
-              <div key={label} className='flex flex-col justify-between gap-4 bg-ink-900 p-6'>
-                <Icon className='h-5 w-5 text-bitcoin' />
-                <div>
-                  <div className='text-[11px] uppercase tracking-[0.2em] text-gray-500'>{label}</div>
-                  <div className='mt-1 font-semibold text-white'>{value}</div>
-                </div>
-              </div>
-            ))}
-          </Reveal>
-
-          <Reveal delay={0.1} className='surface overflow-hidden p-0 lg:col-span-2'>
-            <CommunityMap
-              points={[
-                {
-                  id: community.id,
-                  lat: community.latitude,
-                  lng: community.longitude,
-                  title: community.title,
-                  subtitle: `${community.city}, ${community.country}`,
-                  image: community.avatarImage,
-                },
-                ...nearby.map((c) => ({
-                  id: c.id,
-                  lat: c.latitude,
-                  lng: c.longitude,
-                  title: c.title,
-                  subtitle: c.city,
-                  image: c.avatarImage,
-                  href: `/community/${c.id}`,
-                })),
-              ]}
-              highlightId={community.id}
-              maxZoom={nearby.length ? 6 : 11}
-              className='h-[24rem] rounded-none border-0'
-            />
-          </Reveal>
-
-          <div className='space-y-5'>
-            {supportingSquad && (
-              <Reveal delay={0.15}>
-                <Link to={`/squad/${supportingSquad.id}`} className='surface surface-hover group flex items-center gap-4 p-6'>
-                  <img src={supportingSquad.profileImage} alt={supportingSquad.name} className='h-16 w-16 rounded-2xl object-cover' />
-                  <div className='min-w-0 flex-1'>
-                    <div className='text-[11px] uppercase tracking-[0.2em] text-bitcoin'>Escuadrón Veintiuno</div>
-                    <div className='truncate text-lg font-bold text-white'>{supportingSquad.name}</div>
-                    <div className='flex items-center gap-1.5 text-sm text-gray-400'>
-                      <Pickaxe className='h-3.5 w-3.5' /> {supportingSquad.leader} · {supportingSquad.soldiers} soldados
-                    </div>
+      {/* ---------- Article + infobox ---------- */}
+      <div className='bg-white py-12 md:py-16'>
+        <div className='wrap grid grid-cols-1 gap-10 lg:grid-cols-[1fr_18rem] lg:gap-12'>
+          {/* Infobox first on phones, right rail on desktop */}
+          <aside className='lg:order-2'>
+            <div className='space-y-6 lg:sticky lg:top-24'>
+              <Reveal className='infobox'>
+                <div className='flex items-center gap-3 p-4'>
+                  <CommunityAvatar community={community} className='h-12 w-12 shrink-0 text-xl ring-gray-100' />
+                  <div className='min-w-0'>
+                    <div className='truncate font-black text-ink-800'>{community.title}</div>
+                    <div className='text-xs text-gray-600'>Comunidad Bitcoin</div>
                   </div>
-                  <ArrowUpRight className='h-5 w-5 text-gray-500 transition group-hover:text-bitcoin' />
-                </Link>
-              </Reveal>
-            )}
-            <Reveal delay={0.2} className='surface p-6'>
-              <div className='mb-4 flex items-center justify-between'>
-                <div className='text-[11px] uppercase tracking-[0.2em] text-gray-500'>Cerca, en {community.country}</div>
-                {country && (
-                  <Link to={`/pais/${country.slug}`} className='text-xs font-semibold text-bitcoin'>
-                    Ver país →
-                  </Link>
+                </div>
+                <dl>
+                  {facts.map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {(socialLinks.length > 0 || community.lnAddress) && (
+                  <div className='border-t border-gray-200 p-4'>
+                    <div className='flex flex-wrap gap-1'>
+                      {socialLinks.map(({ href, Icon, label }) => (
+                        <a
+                          key={href}
+                          href={href}
+                          target={href.startsWith("mailto:") ? undefined : "_blank"}
+                          rel='noopener noreferrer'
+                          aria-label={label}
+                          title={label}
+                          className='flex h-11 w-11 items-center justify-center rounded-md text-gray-700 transition-colors duration-200 hover:bg-gray-100 hover:text-ink-800'
+                        >
+                          <Icon className='h-5 w-5' />
+                        </a>
+                      ))}
+                    </div>
+                    {community.link && (
+                      <a href={community.link} target='_blank' rel='noopener noreferrer' className='btn btn-sm btn-dark mt-3 w-full'>
+                        Visitar comunidad <ArrowUpRight className='h-4 w-4' />
+                      </a>
+                    )}
+                    {community.lnAddress && (
+                      <div className='mt-3'>
+                        <LnPayment lightningAddress={community.lnAddress} npub={community.npub} />
+                      </div>
+                    )}
+                  </div>
                 )}
+              </Reveal>
+
+              <nav aria-label='En esta página' className='toc hidden lg:block'>
+                <h2 className='eyebrow mb-3'>En esta página</h2>
+                {sections.map((s) => (
+                  <a key={s.id} href={`#${s.id}`} aria-current={active === s.id}>
+                    {s.label}
+                  </a>
+                ))}
+              </nav>
+
+              <div className='hidden space-y-1 border-t border-gray-200 pt-4 text-sm lg:block'>
+                <a href={`${REPO}/blob/main/src/data/communities.ts`} target='_blank' rel='noopener noreferrer' className='flex items-center gap-2 py-1 text-gray-600 hover:text-ink-800'>
+                  <Pencil className='h-4 w-4' /> Editar en GitHub
+                </a>
+                <a
+                  href={`${REPO}/issues/new?title=${encodeURIComponent(`Corrección: ${community.title}`)}`}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='flex items-center gap-2 py-1 text-gray-600 hover:text-ink-800'
+                >
+                  <FlagIcon className='h-4 w-4' /> Reportar un error
+                </a>
               </div>
-              {nearby.length ? (
-                <div className='space-y-2'>
-                  {nearby.slice(0, 4).map((c) => (
-                    <CommunityCard key={c.id} community={c} compact />
+            </div>
+          </aside>
+
+          <article className='min-w-0 space-y-12 lg:order-1'>
+            <ArticleSection id='sobre' title='Sobre la comunidad'>
+              <Reveal>
+                <p className='text-xl leading-relaxed text-gray-700'>{community.description}</p>
+                <p className='mt-6 text-gray-600'>
+                  El objetivo: que <strong className='text-ink-800'>{community.title}</strong> sea el corazón de una economía circular Bitcoin en{" "}
+                  {community.city || "su ciudad"}.
+                </p>
+              </Reveal>
+            </ArticleSection>
+
+            <ArticleSection id='ubicacion' title='Ubicación'>
+              <Reveal>
+                <CommunityMap
+                  points={[
+                    {
+                      id: community.id,
+                      lat: community.latitude,
+                      lng: community.longitude,
+                      title: community.title,
+                      subtitle: `${community.city}, ${community.country}`,
+                      image: community.avatarImage,
+                    },
+                    ...nearby.map((c) => ({
+                      id: c.id,
+                      lat: c.latitude,
+                      lng: c.longitude,
+                      title: c.title,
+                      subtitle: c.city,
+                      image: c.avatarImage,
+                      href: `/community/${c.id}`,
+                    })),
+                  ]}
+                  highlightId={community.id}
+                  maxZoom={nearby.length ? 6 : 11}
+                  className='h-[22rem]'
+                />
+                <p className='mt-3 text-sm text-gray-600'>
+                  {community.city}, {community.country}
+                  {nearby.length > 0 && ` · ${nearby.length} ${nearby.length === 1 ? "comunidad más" : "comunidades más"} en el país`}
+                </p>
+              </Reveal>
+            </ArticleSection>
+
+            {communityCards.length > 0 && (
+              <ArticleSection id='tarjetas' title='Tarjetas'>
+                <p className='-mt-2 mb-6 text-gray-600'>
+                  Obras de la cruzada dedicadas a {community.title}.{" "}
+                  <Link to='/cards' className='link'>
+                    Ver toda la colección
+                  </Link>
+                </p>
+                <ul className='grid grid-cols-2 gap-5 sm:grid-cols-3'>
+                  {communityCards.map((card, i) => (
+                    <li key={card.id}>
+                      <Reveal delay={(i % 3) * 0.06}>
+                        <Link to={`/card/${card.id}`} className='group block'>
+                          <HoloCard src={card.imageUrl} alt={card.title ?? card.communityName} orientation={card.orientation} />
+                          <div className='mt-3 flex items-center justify-between gap-2 text-sm'>
+                            <span className='truncate font-semibold text-ink-800 group-hover:text-orange-text'>{card.title ?? `#${card.number}`}</span>
+                            <span className='shrink-0 text-gray-500'>@{card.artist}</span>
+                          </div>
+                        </Link>
+                      </Reveal>
+                    </li>
+                  ))}
+                </ul>
+              </ArticleSection>
+            )}
+
+            {communityEvents.length > 0 && (
+              <ArticleSection id='agenda' title='Próximos eventos'>
+                <div className='space-y-4'>
+                  {communityEvents.slice(0, 6).map((e) => (
+                    <EventCard key={e.id} event={e} />
                   ))}
                 </div>
-              ) : (
-                <p className='text-sm text-gray-400'>Es la única comunidad registrada en el país. ¿Conocés otra?</p>
-              )}
-            </Reveal>
-          </div>
+                <Link to='/meetups' className='link mt-6 inline-block'>
+                  Todos los meetups
+                </Link>
+              </ArticleSection>
+            )}
+
+            <ArticleSection id='ver-tambien' title='Ver también'>
+              <p className='-mt-2 mb-6 text-gray-600'>
+                {nearby.length ? (
+                  <>
+                    Otras comunidades en{" "}
+                    {country ? (
+                      <Link to={`/pais/${country.slug}`} className='link'>
+                        {community.country}
+                      </Link>
+                    ) : (
+                      community.country
+                    )}
+                    .
+                  </>
+                ) : (
+                  <>Es la única comunidad registrada en {community.country}. Estas también son parte de la cruzada.</>
+                )}
+              </p>
+              <ul className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+                {related.slice(0, 6).map((c, i) => (
+                  <li key={c.id}>
+                    <Reveal delay={(i % 3) * 0.06} className='h-full'>
+                      <CommunityCard community={c} />
+                    </Reveal>
+                  </li>
+                ))}
+              </ul>
+            </ArticleSection>
+          </article>
         </div>
-      </section>
-
-      {communityCards.length > 0 && (
-        <section className='relative overflow-hidden py-20'>
-          <div className='mx-auto max-w-7xl px-5 md:px-8'>
-            <SectionHeader eyebrow='Arte' title='Tarjetas de la comunidad' link={{ to: "/cards", label: "Toda la colección" }} />
-            <div className='grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4'>
-              {communityCards.map((card, i) => (
-                <Reveal key={card.id} delay={(i % 4) * 0.08}>
-                  <Link to={`/card/${card.id}`} className='group block'>
-                    <HoloCard src={card.imageUrl} alt={card.title ?? card.communityName} orientation={card.orientation} />
-                    <div className='mt-3 flex items-center justify-between text-sm'>
-                      <span className='font-medium text-white group-hover:text-bitcoin'>{card.title ?? `#${card.number}`}</span>
-                      <span className='text-gray-500'>@{card.artist}</span>
-                    </div>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {communityEvents.length > 0 && (
-        <section className='py-20'>
-          <div className='mx-auto max-w-7xl px-5 md:px-8'>
-            <SectionHeader eyebrow='Agenda' title='Próximos eventos' link={{ to: "/meetups", label: "Todos los meetups" }} />
-            <div className='grid grid-cols-1 gap-5 md:grid-cols-3'>
-              {communityEvents.slice(0, 6).map((e) => (
-                <EventCard key={e.id} event={e} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      </div>
 
       <CtaBand
         title='¿Conocés otra comunidad?'
         description='Ayudanos a completar el mapa bitcoiner de Latinoamérica.'
-        action={{
-          label: "Sumar comunidad",
-          href: "https://github.com/veintiuno-lat/veintiuno-website/issues/new?template=add-community.yml",
-          external: true,
-        }}
+        action={{ label: "Sumá una comunidad", href: ADD_COMMUNITY_URL, external: true }}
       />
     </>
   );

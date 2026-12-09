@@ -5,40 +5,41 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Add @font-face for THE BOLD FONT */
+/* THE BOLD FONT: display lines only. It has no accents or Ñ — lines that carry them use
+   .display-alt (Inter Black). SplitText picks the right one automatically. */
 @font-face {
   font-family: "THE BOLD FONT";
   src: url("/fonts/THEBOLDFONT.woff") format("woff");
-  /* Weight range prevents faux-bold; accented glyphs (no coverage) fall back to Inter 900 */
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
+/* ==========================================================================
+   Theme. Light first (brand manual ch. 11): white and Gray 50 sections, a black footer and
+   dark aurora heroes. Any dark island gets `.on-dark`, which flips the semantic tokens so
+   shared components (cards, chips, buttons, headers) work on both without props.
+   ========================================================================== */
 @layer base {
   :root {
-    --color-bitcoin: #f7931a;
-    --color-bitcoin-light: #ffa940;
-    --color-bitcoin-dark: #e6820a;
-    /* Dark-first "Señal" theme */
-    --background: 240 18% 3%;
-    --foreground: 40 10% 96%;
-    --card: 240 15% 6%;
-    --card-foreground: 40 10% 96%;
-    --popover: 240 15% 7%;
-    --popover-foreground: 40 10% 96%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%; /* #171717 */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
     --primary: 33 93% 54%;
-    --primary-foreground: 240 18% 3%;
-    --secondary: 240 12% 12%;
-    --secondary-foreground: 40 10% 96%;
-    --muted: 240 12% 12%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 12% 14%;
-    --accent-foreground: 40 10% 96%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 10% 14%;
-    --input: 240 10% 16%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96%; /* Gray 100 */
+    --muted-foreground: 0 0% 32%; /* Gray 600 */
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 100% 71%;
+    --destructive-foreground: 0 0% 9%;
+    --border: 0 0% 85%; /* #D9D9D9 */
+    --input: 0 0% 83%; /* Gray 300 */
     --ring: 33 93% 54%;
     --chart-1: 33 93% 54%;
     --chart-2: 33 100% 63%;
@@ -46,13 +47,28 @@
     --chart-4: 0 100% 71%;
     --chart-5: 176 56% 55%;
     --radius: 0.75rem;
-    color-scheme: dark;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light;
   }
 
-  /* Safety net against horizontal scroll. On <body> (not <html>) and `clip` (not `hidden`): it
-     propagates to the viewport without making <html> its own scroll container, so the scroll lock
-     of dialogs (overflow:hidden on body) really hides the page scrollbar — no double scrollbar.
-     Real overflows are fixed at the source; this only catches regressions. */
+  .on-dark {
+    --background: 0 0% 4%; /* Ink */
+    --foreground: 0 0% 98%;
+    --card: 0 0% 9%; /* Black */
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 98%;
+    --secondary: 0 0% 15%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 64%; /* Gray 400 */
+    --accent: 0 0% 15%;
+    --border: 0 0% 20%;
+    --input: 0 0% 25%;
+    color-scheme: dark;
+    color: hsl(var(--foreground));
+  }
+
+  /* Safety net against horizontal scroll (clip, on body: keeps dialog scroll-lock working). */
   body {
     overflow-x: clip;
   }
@@ -66,9 +82,8 @@
     scroll-behavior: auto !important;
   }
 
-  /* While scrolling, a transparent full-screen shield takes the pointer so content sliding under
-     the cursor doesn't restyle hover states every frame (wheel events still bubble to Lenis).
-     Toggling one fixed element is cheap; toggling pointer-events on <body> restyles the whole tree. */
+  /* While wheel-scrolling, a transparent shield takes the pointer so hover styles don't restyle
+     content sliding under the cursor every frame. */
   .scroll-shield {
     display: none;
     position: fixed;
@@ -79,19 +94,21 @@
     display: block;
   }
 
-  /* Decorative infinite animations dirty styles every frame; pausing them mid-scroll is invisible.
-     Explicit classes (not [class*=…]) so only these elements get invalidated on toggle. */
   html.lenis-scrolling .animate-ping,
   html.lenis-scrolling .animate-ping2,
   html.lenis-scrolling .animate-marquee,
-  html.lenis-scrolling .animate-hero-pulse,
   html.lenis-scrolling .animate-spin-slow {
     animation-play-state: paused;
   }
 
+  * {
+    @apply border-border;
+  }
+
   body {
+    @apply bg-background text-foreground;
     font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
-    font-weight: 400;
+    font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -109,117 +126,32 @@
     text-wrap: balance;
   }
 
+  /* Focus: 3 px Bitcoin Orange, 2 px offset (manual ch. 10) */
   :focus-visible {
-    outline: 2px solid #f7931a;
-    outline-offset: 3px;
+    outline: 3px solid #f7931a;
+    outline-offset: 2px;
     border-radius: 6px;
   }
-}
 
-@layer utilities {
-  .shadow-minimal {
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  }
-
-  .shadow-minimal-lg {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-      0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  }
-
-  .shadow-minimal-xl {
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  ::selection {
+    background-color: rgba(247, 147, 26, 0.35);
+    color: #171717;
   }
 }
 
+/* ==========================================================================
+   Components
+   ========================================================================== */
 @layer components {
-  .btn {
-    @apply relative inline-flex justify-center items-center gap-2 rounded-xl text-center font-semibold overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.25s ease;
+  /* 1024 px content container (manual ch. 06); wide for directories, maps and rails. */
+  .wrap {
+    @apply mx-auto w-full max-w-[1072px] px-4 sm:px-6;
+  }
+  .wrap-wide {
+    @apply mx-auto w-full max-w-[1328px] px-4 sm:px-6;
   }
 
-  .btn:active {
-    transform: translateY(0) scale(0.98);
-  }
-
-  /* Shine sweep on hover for primary buttons */
-  .btn-primary::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -120%;
-    width: 60%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.35),
-      transparent
-    );
-    transform: skewX(-20deg);
-    transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-  }
-
-  .btn-primary:hover::before {
-    left: 130%;
-  }
-
-  .btn-sm {
-    @apply px-4 py-2 text-sm;
-  }
-
-  .btn-md {
-    @apply px-8 py-4 text-base;
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #f7931a 0%, #ffa940 100%);
-    @apply text-ink-950 shadow-minimal;
-  }
-
-  .btn-primary:hover {
-    background: linear-gradient(135deg, #e6820a 0%, #f7931a 100%);
-    box-shadow: 0 12px 28px -8px rgba(247, 147, 26, 0.55),
-      0 4px 10px -2px rgba(247, 147, 26, 0.25);
-  }
-
-  .btn-secondary {
-    @apply border border-white/15 bg-white/[0.06] text-white transition-colors duration-300;
-  }
-
-  .btn-secondary:hover {
-    @apply border-[#F7931A] text-[#F7931A];
-    box-shadow: 0 6px 18px -6px rgba(247, 147, 26, 0.25);
-  }
-
-  .btn-link {
-    @apply bg-transparent hover:text-[#F7931A];
-  }
-
-  .card {
-    @apply bg-ink-800/80 border border-white/[0.07] rounded-3xl transition-all duration-300;
-  }
-
-  .surface {
-    @apply relative rounded-3xl border border-white/[0.07] bg-gradient-to-b from-white/[0.05] to-white/[0.015];
-  }
-
-  .surface-hover {
-    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .surface-hover:hover {
-    border-color: rgba(247, 147, 26, 0.35);
-    box-shadow: 0 30px 80px -30px rgba(247, 147, 26, 0.35);
-  }
-
-  .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-bitcoin/30 bg-bitcoin/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-bitcoin;
-  }
-
+  /* ---------- Type ---------- */
   .display {
     font-family: "THE BOLD FONT", "Inter", system-ui, sans-serif;
     font-weight: 900;
@@ -227,234 +159,338 @@
     line-height: 0.92;
     text-transform: uppercase;
   }
-
-  .chip {
-    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-sm text-gray-300 transition-all duration-300 hover:border-bitcoin/50 hover:text-white;
+  /* For display lines with accents or Ñ */
+  .display-alt {
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
 
-  .chip-active {
-    @apply border-bitcoin bg-bitcoin/15 text-white;
+  /* Overline: small caps label with the solid coin dot. Orange Text on light, Orange on dark. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-orange-text;
   }
-
-  .grain::after {
+  .eyebrow::before {
     content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    /* No mix-blend-mode: blending a full-screen layer over animated content costs every frame */
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-bitcoin;
+  }
+  .on-dark .eyebrow {
+    @apply text-bitcoin;
   }
 
-  .grid-lines {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-
-  .card-glass {
-    @apply rounded-3xl border border-white/10 transition-all duration-300;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.06) 0%,
-      rgba(255, 255, 255, 0.02) 100%
-    );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 8px 32px -12px rgba(0, 0, 0, 0.5),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-  }
-
-  .card-glass:hover {
-    box-shadow: 0 16px 48px -16px rgba(247, 147, 26, 0.25),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
-    transform: translateY(-2px);
-  }
-
-  /* background-clip:text only paints inside the box: extra top padding (cancelled by negative
-     margin) keeps accents above tight display line-heights (Á, É, Ó…) visible. */
-  .text-gradient,
-  .text-gradient-warm {
+  /* The fire word: one per headline, dark backgrounds only, 36 px and up. */
+  .fire,
+  .text-gradient {
+    background: linear-gradient(135deg, #f7931a, #ffa940, #ffd93d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    /* background-clip only paints inside the box: room for accents above tight line-heights */
     padding-top: 0.18em;
     margin-top: -0.18em;
   }
 
-  .text-gradient {
-    background: linear-gradient(
-      135deg,
-      #f7931a 0%,
-      #ffa940 50%,
-      #ffd93d 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
+  .lede {
+    @apply text-lg leading-relaxed text-muted-foreground md:text-xl;
   }
 
-  .text-gradient-warm {
-    background: linear-gradient(135deg, #ff6b6b 0%, #f7931a 50%, #ffd93d 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
+  /* ---------- Buttons (manual ch. 10) ---------- */
+  .btn {
+    @apply relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg text-center font-semibold disabled:cursor-not-allowed disabled:opacity-50;
+    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background-color 0.2s ease,
+      border-color 0.2s ease, color 0.2s ease;
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .btn-md {
+    @apply px-8 py-4 text-base;
+  }
+  .btn-sm {
+    @apply min-h-10 px-4 py-2 text-sm;
   }
 
-  /* Animated underline for inline links */
-  .link-underline {
-    position: relative;
-    background-image: linear-gradient(90deg, #f7931a, #ffa940);
+  .btn-primary {
+    background: linear-gradient(135deg, #f7931a, #ffa940);
+    @apply text-ink-800 shadow-sm;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -8px rgba(247, 147, 26, 0.55);
+  }
+  /* Light sweep, 700 ms */
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -120%;
+    width: 60%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.7s var(--ease);
+    pointer-events: none;
+  }
+  .btn-primary:hover::before {
+    left: 130%;
+  }
+
+  .btn-secondary {
+    @apply border-2 border-[#D9D9D9] bg-transparent text-gray-700;
+  }
+  .btn-secondary:hover {
+    @apply border-bitcoin text-orange-text;
+  }
+  .on-dark .btn-secondary {
+    @apply border-white/35 text-white;
+  }
+  .on-dark .btn-secondary:hover {
+    @apply border-bitcoin text-bitcoin;
+  }
+
+  .btn-dark {
+    @apply bg-ink-800 text-white shadow-sm;
+  }
+  .btn-dark:hover {
+    transform: translateY(-1px);
+    @apply shadow-lg;
+  }
+
+  /* Inline / tertiary: underline grows left to right */
+  .btn-link,
+  .link {
+    @apply font-semibold text-orange-text;
+    background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 2px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-size 0.35s var(--ease), color 0.2s ease;
   }
-
-  .link-underline:hover {
+  .btn-link:hover,
+  .link:hover {
     background-size: 100% 2px;
   }
+  .on-dark .btn-link,
+  .on-dark .link {
+    @apply text-bitcoin;
+  }
 
-  /* Prose styles for better markdown rendering */
+  /* ---------- Cards: flat by default, shadow on hover ---------- */
+  .card {
+    @apply rounded-xl border border-[#D9D9D9] bg-card shadow-sm;
+  }
+  .card-hover {
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.2s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    @apply border-gray-300 shadow-lg;
+  }
+  .on-dark .card {
+    @apply border-white/10 bg-ink-800 shadow-none;
+  }
+  .on-dark .card-hover:hover {
+    @apply border-bitcoin/50;
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Legacy names used by older pages map onto the brand card. */
+  .surface {
+    @apply card relative;
+  }
+  .surface-hover {
+    @apply card-hover;
+  }
+  .card-glass {
+    @apply rounded-xl border border-white/40 bg-white/75 backdrop-blur-[16px];
+  }
+  .on-dark .card-glass {
+    @apply border-white/10 bg-ink-800/60;
+  }
+
+  /* ---------- Chips: pill, 13 px 600, tinted 14–20% with a dark label of the same hue ---------- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-ink-800/[0.06] px-3 py-1 text-[13px] font-semibold text-gray-700;
+  }
+  .chip-orange {
+    @apply bg-bitcoin/[0.16] text-orange-text;
+  }
+  .chip-teal {
+    @apply bg-teal-500/20 text-teal-800;
+  }
+  .chip-coral {
+    @apply bg-coral-500/[0.16] text-coral-800;
+  }
+  .on-dark .chip {
+    @apply bg-white/10 text-gray-200;
+  }
+  .on-dark .chip-orange {
+    @apply bg-bitcoin/[0.18] text-bitcoin;
+  }
+  .on-dark .chip-teal {
+    @apply bg-teal-500/20 text-teal-300;
+  }
+  .on-dark .chip-coral {
+    @apply bg-coral-500/20 text-coral-300;
+  }
+  /* Interactive filter chip; the current state is orange. */
+  .chip-btn {
+    @apply chip min-h-9 cursor-pointer border border-transparent px-3.5 transition-colors duration-200 hover:border-gray-300 hover:bg-white;
+  }
+  .on-dark .chip-btn:hover {
+    @apply border-white/20 bg-white/5;
+  }
+  .chip-active,
+  .on-dark .chip-active {
+    @apply border-transparent bg-bitcoin text-ink-800 hover:border-transparent hover:bg-bitcoin;
+  }
+
+  /* ---------- Fields: label above, 1 px Gray 300, radius 8, 16 px text (no iOS zoom) ---------- */
+  .field {
+    @apply h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-base text-ink-800 placeholder:text-gray-500;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field:focus {
+    @apply border-bitcoin outline-none;
+    box-shadow: 0 0 0 3px rgba(247, 147, 26, 0.25);
+  }
+  .on-dark .field {
+    @apply border-white/15 bg-ink-800 text-white placeholder:text-gray-500;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink-800;
+  }
+
+  /* ---------- Backgrounds (manual ch. 07/08) ---------- */
+  /* Aurora: Orange top-left, Orange Light bottom-right, Gold rising from the bottom, on Ink. */
+  .aurora {
+    background: radial-gradient(60% 60% at 20% 30%, rgba(247, 147, 26, 0.26), transparent 70%),
+      radial-gradient(60% 60% at 80% 70%, rgba(255, 169, 64, 0.2), transparent 70%),
+      radial-gradient(80% 80% at 50% 100%, rgba(255, 217, 61, 0.13), transparent 70%), #0a0a0a;
+  }
+  /* Network grid: 24-unit dot grid */
+  .grid-dots {
+    background-image: radial-gradient(rgba(23, 23, 23, 0.14) 1px, transparent 1.2px);
+    background-size: 24px 24px;
+  }
+  .on-dark .grid-dots,
+  .grid-dots-light {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.2px);
+    background-size: 24px 24px;
+  }
+  /* Photo scrim: Ink 15% → 88% at the bottom */
+  .scrim {
+    background: linear-gradient(180deg, rgba(10, 10, 10, 0.15) 0%, rgba(10, 10, 10, 0.88) 100%);
+  }
+
+  /* ---------- Wiki ---------- */
+  .infobox {
+    @apply card overflow-hidden text-sm;
+  }
+  .infobox dl > div {
+    @apply grid grid-cols-[7rem_1fr] gap-3 border-t border-gray-200 px-4 py-2.5;
+  }
+  .infobox dt {
+    @apply font-semibold text-gray-600;
+  }
+  .infobox dd {
+    @apply min-w-0 break-words text-ink-800;
+  }
+  .toc a {
+    @apply block border-l-2 border-gray-200 py-1.5 pl-3 text-sm text-gray-600 transition-colors duration-200 hover:border-gray-400 hover:text-ink-800;
+  }
+  .toc a[aria-current="true"] {
+    @apply border-bitcoin font-semibold text-ink-800;
+  }
+
+  /* ---------- Prose (guides, MDX) ---------- */
   .prose {
-    @apply max-w-none;
+    @apply max-w-none text-gray-700;
   }
-
   .prose h1 {
-    @apply text-5xl md:text-6xl text-white mb-8 leading-tight;
+    @apply mb-8 text-4xl leading-tight text-ink-800 md:text-5xl;
   }
-
   .prose h2 {
-    @apply text-4xl md:text-5xl text-white mb-8 mt-16 leading-tight border-b border-white/10 pb-6;
+    @apply mb-6 mt-14 scroll-mt-28 border-b border-gray-200 pb-4 text-3xl leading-tight text-ink-800 md:text-4xl;
   }
-
   .prose h3 {
-    @apply text-3xl md:text-4xl text-[#F7931A] mb-6 mt-12 leading-tight;
+    @apply mb-4 mt-10 scroll-mt-28 text-2xl leading-tight text-ink-800;
   }
-
-  .prose h4 {
-    @apply text-2xl md:text-3xl text-white mb-4 mt-8 leading-tight;
-  }
-
-  .prose h5 {
-    @apply text-xl md:text-2xl text-white mb-3 mt-6 leading-tight;
-  }
-
+  .prose h4,
+  .prose h5,
   .prose h6 {
-    @apply text-lg md:text-xl text-white mb-3 mt-4 leading-tight;
+    @apply mb-3 mt-8 text-xl leading-tight text-ink-800;
   }
-
   .prose p {
-    @apply text-gray-300 leading-relaxed mb-6 text-lg;
+    @apply mb-6 text-lg leading-relaxed;
   }
-
-  .prose ul {
-    @apply space-y-3 mb-8 ml-6;
-  }
-
+  .prose ul,
   .prose ol {
-    @apply space-y-3 mb-8 ml-6;
+    @apply mb-8 ml-6 space-y-3;
   }
-
+  .prose ul {
+    @apply list-disc;
+  }
+  .prose ol {
+    @apply list-decimal;
+  }
   .prose li {
-    @apply text-gray-300 leading-relaxed text-lg relative pl-2;
+    @apply relative pl-2 text-lg leading-relaxed;
   }
-
   .prose li::marker {
-    @apply text-[#F7931A] font-medium;
+    @apply font-semibold text-bitcoin;
   }
-
   .prose strong {
-    @apply font-bold text-white;
+    @apply font-bold text-ink-800;
   }
-
-  .prose em {
-    @apply italic text-gray-200;
-  }
-
   .prose code {
-    @apply bg-white/5 px-2 py-0.5 rounded-md text-sm font-mono text-[#F7931A] border border-white/10;
+    @apply rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 font-mono text-sm text-ink-800;
   }
-
   .prose pre {
-    @apply bg-ink-900 text-gray-100 p-6 rounded-xl overflow-x-auto mb-8 border border-white/10;
+    @apply mb-8 overflow-x-auto rounded-xl bg-ink-800 p-6 text-gray-100;
   }
-
   .prose pre code {
-    @apply bg-transparent border-0 p-0 text-gray-100;
+    @apply border-0 bg-transparent p-0 text-gray-100;
   }
-
   .prose blockquote {
-    @apply border-l-4 border-[#F7931A] pl-8 pr-4 py-6 my-8 bg-bitcoin/5 rounded-r-xl italic text-gray-200 text-lg leading-relaxed;
+    @apply my-8 rounded-r-md border-l-4 border-bitcoin bg-gray-50 py-4 pl-6 pr-4 text-lg text-gray-700;
   }
-
   .prose a {
-    @apply text-[#F7931A] hover:text-[#E6820A] underline decoration-2 underline-offset-2 transition-colors duration-200 font-medium;
+    @apply font-semibold text-orange-text underline decoration-2 underline-offset-2 transition-colors hover:text-ink-800;
   }
-}
-
-/* Subtle floating animation for hero accents */
-@keyframes hero-float {
-  0%,
-  100% {
-    transform: translateY(0px) translateX(0px);
+  .prose img {
+    @apply rounded-xl;
   }
-  33% {
-    transform: translateY(-12px) translateX(6px);
+  .prose table {
+    @apply mb-8 w-full text-left text-base;
   }
-  66% {
-    transform: translateY(8px) translateX(-4px);
+  .prose th {
+    @apply border-b-2 border-ink-800 py-2 pr-4 font-semibold text-ink-800;
   }
-}
-
-@keyframes hero-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05);
+  .prose td {
+    @apply border-b border-gray-200 py-2 pr-4;
   }
 }
 
 @layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Ambient float, ±10 px, hero art only */
   .animate-hero-float {
-    animation: hero-float 8s ease-in-out infinite;
+    animation: float 3s ease-in-out infinite;
   }
 
-  .animate-hero-pulse {
-    animation: hero-pulse 4s ease-in-out infinite;
-  }
-
-  /* Gradient border via mask trick */
-  .border-gradient {
-    position: relative;
-  }
-
-  .border-gradient::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(
-      135deg,
-      rgba(247, 147, 26, 0.6),
-      rgba(255, 169, 64, 0.2)
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  /* Respect motion preferences */
   @media (prefers-reduced-motion: reduce) {
     .animate-hero-float,
-    .animate-hero-pulse,
     .animate-marquee,
+    .animate-ping,
     .animate-ping2,
     .animate-spin-slow {
       animation: none !important;
@@ -462,80 +498,65 @@
   }
 }
 
-/* Custom scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #07070a;
+  background: #f5f5f5;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #f7931a;
-  border-radius: 3px;
+  background: #d4d4d4;
+  border-radius: 4px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #e6820a;
+  background: #f7931a;
 }
 
-/* Selection styles */
-::selection {
-  background-color: rgba(247, 147, 26, 0.35);
-  color: #fff;
-}
-
-::-moz-selection {
-  background-color: rgba(247, 147, 26, 0.35);
-  color: #fff;
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
-
+/* ==========================================================================
+   Leaflet: light map, neutral tiles so the orange pins carry the color
+   ========================================================================== */
 .leaflet-container {
-  background: #0c0c11 !important;
+  background: #f5f5f5 !important;
   font-family: "Space Grotesk", system-ui, sans-serif;
 }
 .vn-map .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(195deg) brightness(0.78) contrast(1.15) saturate(0.35);
+  filter: grayscale(1) contrast(0.92) brightness(1.04);
 }
 .leaflet-control-attribution {
-  background: rgba(7, 7, 10, 0.7) !important;
-  color: #71717a !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #737373 !important;
   font-size: 10px !important;
 }
 .leaflet-control-attribution a {
-  color: #a1a1aa !important;
+  color: #525252 !important;
+}
+.leaflet-bar {
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
 }
 .leaflet-bar a {
-  background: #13131a !important;
-  color: #f5f5f4 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background: #fff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
 }
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: rgba(19, 19, 26, 0.95) !important;
-  color: #f5f5f4 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.8) !important;
-  backdrop-filter: blur(12px);
+  background: #fff !important;
+  color: #171717 !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 0 0 1px #e5e5e5 !important;
 }
 .leaflet-popup-content-wrapper {
-  border-radius: 18px !important;
+  border-radius: 12px !important;
 }
 .leaflet-popup-content {
-  margin: 14px 16px !important;
+  margin: 12px 14px !important;
 }
 .leaflet-container a.leaflet-popup-close-button {
-  color: #a1a1aa !important;
+  color: #737373 !important;
 }
 .vn-marker {
   position: relative;
@@ -548,29 +569,31 @@
   border-radius: 9999px;
 }
 .vn-marker .core {
-  background: radial-gradient(circle at 35% 35%, #ffd93d, #f7931a 60%, #c46a00);
-  box-shadow: 0 0 0 2px rgba(7, 7, 10, 0.9), 0 0 18px 4px rgba(247, 147, 26, 0.7);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #f7931a;
+  box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s var(--ease);
 }
 .vn-marker .pulse {
-  background: rgba(247, 147, 26, 0.5);
+  background: rgba(247, 147, 26, 0.45);
   animation: ping2 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 .vn-marker.active .core {
-  transform: scale(1.6);
-  background: radial-gradient(circle at 35% 35%, #fff, #ffd93d 50%, #f7931a);
+  transform: scale(1.5);
+  background: #171717;
+  box-shadow: 0 0 0 3px #f7931a, 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 @keyframes ping2 {
-  0% { transform: scale(1); opacity: 0.7; }
-  100% { transform: scale(2.6); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vn-marker .pulse { animation: none; }
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+  .vn-marker .pulse {
+    animation: none;
+  }
 }

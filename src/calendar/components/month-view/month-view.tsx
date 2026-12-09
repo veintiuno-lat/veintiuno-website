@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 const navBtn =
-  'flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-gray-300 transition hover:border-bitcoin hover:text-bitcoin focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitcoin';
+  'flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-bitcoin hover:text-orange-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitcoin';
 
 const MonthView: React.FC = () => {
   const { selectedDate, events, setSelectedDate } = useCalendar();
@@ -82,24 +82,24 @@ const MonthView: React.FC = () => {
           transform: 'translateY(-100%)'
         }}
       >
-        <div className="w-80 overflow-hidden rounded-3xl border border-white/10 bg-ink-900 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
+        <div className="w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
           {ev.image && (
             <div className="relative h-40">
               <img src={ev.image} alt="" className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-900 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent" />
             </div>
           )}
           <div className="p-4">
-            <h3 className="mb-2 font-bold leading-tight text-white">{ev.title}</h3>
+            <h3 className="mb-2 font-bold leading-tight text-ink-800">{ev.title}</h3>
             {ev.location && (
-              <div className="mb-1 flex items-center gap-2 text-sm text-gray-400">
-                <MapPin className="h-4 w-4 shrink-0 text-bitcoin" />
+              <div className="mb-1 flex items-center gap-2 text-sm text-gray-600">
+                <MapPin className="h-4 w-4 shrink-0 text-orange-text" />
                 <span className="truncate">{ev.location}</span>
               </div>
             )}
             {ev.timeLabel && (
-              <div className="flex items-center gap-2 text-sm text-gray-400">
-                <Clock className="h-4 w-4 text-bitcoin" />
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <Clock className="h-4 w-4 text-orange-text" />
                 <span>{ev.timeLabel}</span>
               </div>
             )}
@@ -120,18 +120,18 @@ const MonthView: React.FC = () => {
     return (
       <>
         <FloatingEventCard />
-        <div className="surface overflow-hidden">
+        <div className="card overflow-hidden">
           {/* Calendar Header */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 p-4 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 p-4 md:p-6">
             <div className="flex items-center gap-3">
               <button type="button" onClick={goToPreviousMonth} className={navBtn} aria-label="Mes anterior">
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <div className="min-w-[9rem] text-center md:min-w-[14rem]">
-                <h2 className="display text-2xl text-white md:text-4xl">
+                <h2 className="display text-2xl text-ink-800 md:text-4xl">
                   {format(selectedDate, 'MMMM yyyy', { locale: es })}
                 </h2>
-                <span className="mt-1 inline-block text-xs uppercase tracking-[0.18em] text-gray-400">
+                <span className="mt-1 inline-block text-xs uppercase tracking-[0.18em] text-gray-600">
                   {currentMonthEvents.length} evento{currentMonthEvents.length !== 1 ? 's' : ''}
                 </span>
               </div>
@@ -150,7 +150,7 @@ const MonthView: React.FC = () => {
           </div>
 
           {/* Days of Week Header */}
-          <div className="grid grid-cols-7 gap-px border-b border-white/10">
+          <div className="grid grid-cols-7 gap-px border-b border-gray-200">
             {WEEKDAYS.map((day) => (
               <div key={day} className="py-2 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500 md:py-3">
                 {day}
@@ -159,7 +159,7 @@ const MonthView: React.FC = () => {
           </div>
 
           {/* Calendar Grid */}
-          <div className="grid grid-cols-7 gap-px bg-white/[0.06]">
+          <div className="grid grid-cols-7 gap-px bg-gray-200">
             {calendarDays.map((day) => {
               const dayEvents = getEventsForDay(day);
               const isCurrentMonth = isSameMonth(day, selectedDate);
@@ -169,15 +169,15 @@ const MonthView: React.FC = () => {
                 <div
                   key={day.toString()}
                   className={cn(
-                    "min-h-[72px] bg-ink-950 p-1 md:min-h-[120px] md:p-2",
-                    isCurrentMonth ? "text-gray-200" : "text-gray-600",
-                    dayEvents.length > 0 && "bg-ink-900"
+                    "min-h-[72px] bg-white p-1 md:min-h-[120px] md:p-2",
+                    isCurrentMonth ? "text-ink-800" : "text-gray-600",
+                    dayEvents.length > 0 && "bg-gray-50"
                   )}
                 >
                   <div
                     className={cn(
                       "mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium md:h-7 md:w-7 md:text-sm",
-                      isToday && "text-bitcoin ring-2 ring-bitcoin shadow-[0_0_14px_rgba(247,147,26,0.45)]"
+                      isToday && "bg-bitcoin font-bold text-ink-950"
                     )}
                   >
                     {format(day, 'd')}
@@ -192,7 +192,7 @@ const MonthView: React.FC = () => {
                         rel="noopener noreferrer"
                         aria-label={event.title}
                         title={event.title}
-                        className="block rounded-lg transition hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitcoin md:bg-bitcoin md:px-2 md:py-1 md:text-xs md:font-semibold md:text-ink-950"
+                        className="block rounded-lg transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitcoin md:bg-bitcoin md:px-2 md:py-1 md:text-xs md:font-semibold md:text-ink-950"
                         onMouseEnter={(e) => handleEventHover(event, e)}
                         onMouseLeave={handleEventLeave}
                       >
@@ -215,8 +215,8 @@ const MonthView: React.FC = () => {
     console.error('Error rendering calendar:', error);
     return (
       <div className="surface p-8 text-center">
-        <h3 className="mb-2 text-lg font-bold text-white">Error al cargar el calendario</h3>
-        <p className="text-gray-400">Hubo un error al mostrar el calendario. Probá de nuevo.</p>
+        <h3 className="mb-2 text-lg font-bold text-ink-800">Error al cargar el calendario</h3>
+        <p className="text-gray-600">Hubo un error al mostrar el calendario. Probá de nuevo.</p>
       </div>
     );
   }

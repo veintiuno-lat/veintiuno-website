@@ -1,51 +1,46 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { ArrowLeft, Check, ExternalLink, Lightbulb, MessageCircle, Share2 } from "lucide-react";
 import SEOHead from "../components/seo/SEOHead";
 import { getMeetupById } from "../data/meetups";
 import { getCommunityById } from "../data/communities";
+import { getCountryByName } from "../data/countries";
 import PageHero from "../components/layout/PageHero";
-import CommunityCard, { Flag } from "../components/cards/CommunityCard";
+import CommunityCard, { CommunityAvatar, Flag } from "../components/cards/CommunityCard";
 import CommunityMap from "../components/map/CommunityMap";
 import { CtaBand } from "../components/ui/Section";
 import { X as XIcon } from "../components/icons/x";
 import { parseSpanishDate } from "../calendar/utils/meetup-to-event";
 import { breadcrumbSchema, meetupEventSchema } from "@/lib/schema";
-import Breadcrumbs from "../components/Breadcrumbs";
-import { cn } from "@/lib/utils";
+import { Reveal } from "../components/motion";
+import { Dot } from "@/components/brand";
 
 const ADD_EVENT_URL = "https://github.com/veintiuno-lat/veintiuno-website/issues/new/choose";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
-/** Bento tile with a staggered in-view reveal. */
-const Tile: React.FC<{ className?: string; delay?: number; children: React.ReactNode }> = ({ className, delay = 0, children }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 30 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.2 }}
-    transition={{ duration: 0.7, delay, ease }}
-    className={cn("surface p-6 md:p-8", className)}
-  >
+/** Wiki article section: Inter Black heading with an id, divider above. */
+const ArticleSection: React.FC<{ id: string; title: string; children: React.ReactNode }> = ({ id, title, children }) => (
+  <section aria-labelledby={id} className='border-t border-gray-200 pt-10 first:border-0 first:pt-0'>
+    <h2 id={id} className='mb-6 scroll-mt-28 text-3xl font-black tracking-tight text-ink-800'>
+      {title}
+    </h2>
     {children}
-  </motion.div>
+  </section>
 );
 
-/** "Title: detail" items render the title in white. */
+/** "Title: detail" items render the title in bold. */
 const Bullets: React.FC<{ items: string[] }> = ({ items }) => (
   <ul className='space-y-3'>
     {items.map((item, index) => {
       const [head, ...rest] = item.split(": ");
       return (
-        <li key={index} className='flex items-start gap-3 text-gray-300'>
-          <span className='mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-bitcoin shadow-[0_0_8px_#F7931A]' />
+        <li key={index} className='flex items-start gap-3 text-lg text-gray-700'>
+          <Dot className='mt-[0.6875rem]' />
           <span>
             {rest.length ? (
               <>
-                <strong className='font-semibold text-white'>{head}:</strong> {rest.join(": ")}
+                <strong className='font-semibold text-ink-800'>{head}:</strong> {rest.join(": ")}
               </>
             ) : (
               item
@@ -66,13 +61,15 @@ const MeetupPage: React.FC = () => {
 
   if (!meetup) {
     return (
-      <section className='flex min-h-screen items-center justify-center px-5 pt-28'>
-        <div className='surface max-w-lg px-8 py-16 text-center'>
-          <h1 className='display text-[clamp(2rem,10.5vw,3rem)] text-white'>Meetup no encontrado</h1>
-          <p className='mt-4 text-gray-400'>El meetup que buscas no existe.</p>
-          <Link to='/meetups' className='btn btn-md btn-primary !text-ink-950 mt-8'>
-            <ArrowLeft className='h-4 w-4' /> Volver a Meetups
-          </Link>
+      <section className='bg-gray-50 py-20 md:py-28'>
+        <div className='wrap'>
+          <div className='card mx-auto max-w-lg px-6 py-16 text-center md:px-8'>
+            <h1 className='display text-[clamp(2rem,10.5vw,3rem)] text-ink-800'>Meetup no encontrado</h1>
+            <p className='mt-4 text-gray-600'>El meetup que buscas no existe.</p>
+            <Link to='/meetups' className='btn btn-md btn-primary mt-8'>
+              <ArrowLeft className='h-4 w-4' /> Volver a Meetups
+            </Link>
+          </div>
         </div>
       </section>
     );
@@ -129,24 +126,45 @@ const MeetupPage: React.FC = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const iconBtn =
-    "flex h-14 w-14 items-center justify-center rounded-xl border border-white/15 bg-white/[0.03] text-white transition hover:border-bitcoin hover:text-bitcoin focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bitcoin";
+  const iconBtn = "btn btn-secondary h-14 w-14 p-0";
+  const country = getCountryByName(meetup.country);
+  const longDate = format(date, "EEEE d 'de' MMMM 'de' yyyy", { locale: es });
+  const ticket = meetup.ticketLink || "#";
 
-  const details: { label: string; value: React.ReactNode }[] = [
-    { label: "Comunidad", value: meetup.organizedBy || "Organizador" },
-    { label: "Fecha", value: meetup.date },
-    { label: "Hora", value: meetup.time },
-    {
-      label: "Localización",
-      value: (
-        <>
-          {meetup.location}
-          <span className='mt-1 flex items-center gap-2 text-sm text-gray-400'>
-            <Flag country={meetup.country} /> {meetup.country}
-          </span>
-        </>
+  const facts: [string, React.ReactNode][] = [
+    ["Fecha", longDate.charAt(0).toUpperCase() + longDate.slice(1)],
+    ["Hora", meetup.time],
+    ["Lugar", meetup.location],
+    [
+      "Organiza",
+      organizer ? (
+        <Link to={`/community/${organizer.id}`} className='link'>
+          {organizer.title}
+        </Link>
+      ) : (
+        meetup.organizedBy || meetupDetails.organizerCommunity.title
       ),
-    },
+    ],
+    [
+      "País",
+      <span className='inline-flex items-center gap-2'>
+        <Flag country={meetup.country} />
+        {country ? (
+          <Link to={`/pais/${country.slug}`} className='link'>
+            {meetup.country}
+          </Link>
+        ) : (
+          meetup.country
+        )}
+      </span>,
+    ],
+    [
+      "Tipo",
+      <span className='flex flex-wrap gap-1.5'>
+        <span className='chip chip-orange'>{meetup.category}</span>
+        <span className='chip'>{meetup.type}</span>
+      </span>,
+    ],
   ];
 
   return (
@@ -164,161 +182,142 @@ const MeetupPage: React.FC = () => {
         ]}
       />
 
-      <div className='relative'>
-        <div className='absolute inset-x-0 top-24 z-10 mx-auto max-w-7xl px-5 md:px-8'>
-          <Breadcrumbs
-            items={crumbs}
-            className='[&_[aria-current=page]]:line-clamp-1 [&_[aria-current=page]]:text-white'
-          />
-        </div>
-
-        <PageHero
-          badge={`${meetup.category} · ${meetup.type}`}
-          title={meetup.title}
-          subtitle={meetup.location}
-          image={meetup.image}
-          className='pt-36 md:pt-40 [&_h1]:text-[10vw] sm:[&_h1]:text-6xl lg:[&_h1]:text-7xl'
-          stats={[
-            { value: <span className='text-2xl capitalize sm:text-3xl md:text-4xl'>{format(date, "d MMM", { locale: es })}</span>, label: `Fecha · ${format(date, "yyyy")}` },
-            { value: <span className='text-lg sm:text-2xl md:text-3xl'>{meetup.time}</span>, label: "Horario" },
-            {
-              value: (
-                <span className='inline-flex items-center gap-2 text-lg sm:text-2xl md:text-3xl'>
-                  <Flag country={meetup.country} className='text-xl' />
-                  {meetup.country}
-                </span>
-              ),
-              label: "Lugar",
-            },
-          ]}
+      <PageHero
+        crumbs={crumbs}
+        badge={`${meetup.category} · ${meetup.type}`}
+        title={meetup.title}
+        subtitle={`${meetup.date} · ${meetup.time} · ${meetup.location}`}
+        image={meetup.image}
+      >
+        <a href={ticket} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary'>
+          Conseguí tu entrada <ExternalLink className='h-4 w-4' />
+        </a>
+        <button type='button' onClick={share} className='btn btn-md btn-secondary'>
+          {copied ? <Check className='h-4 w-4' /> : <Share2 className='h-4 w-4' />}
+          {copied ? "¡Link copiado!" : "Compartir"}
+        </button>
+        <a
+          href={`https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`}
+          target='_blank'
+          rel='noopener noreferrer'
+          aria-label='Compartir en X'
+          className={iconBtn}
         >
-          <a href={meetup.ticketLink || "#"} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary !text-ink-950'>
-            Consigue el billete <ExternalLink className='h-4 w-4' />
-          </a>
-          <button type='button' onClick={share} className='btn btn-md btn-secondary'>
-            {copied ? <Check className='h-4 w-4' /> : <Share2 className='h-4 w-4' />}
-            {copied ? "¡Link copiado!" : "Compartir"}
-          </button>
-          <a
-            href={`https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`}
-            target='_blank'
-            rel='noopener noreferrer'
-            aria-label='Compartir en X'
-            className={iconBtn}
-          >
-            <XIcon className='h-5 w-5' />
-          </a>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${pageUrl}`)}`}
-            target='_blank'
-            rel='noopener noreferrer'
-            aria-label='Compartir en WhatsApp'
-            className={iconBtn}
-          >
-            <MessageCircle className='h-5 w-5' />
-          </a>
-        </PageHero>
-      </div>
+          <XIcon className='h-5 w-5' />
+        </a>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${pageUrl}`)}`}
+          target='_blank'
+          rel='noopener noreferrer'
+          aria-label='Compartir en WhatsApp'
+          className={iconBtn}
+        >
+          <MessageCircle className='h-5 w-5' />
+        </a>
+      </PageHero>
 
-      {/* Bento */}
-      <section className='mx-auto max-w-7xl px-5 pb-8 md:px-8'>
-        <div className='grid grid-cols-1 gap-5 lg:grid-cols-3'>
-          <Tile className='lg:col-span-2'>
-            <div className='eyebrow mb-5'>Acerca del evento</div>
-            <p className='text-lg leading-relaxed text-gray-300 md:text-xl'>{meetupDetails.description}</p>
-            <p className='mt-6 flex items-center gap-2 italic text-gray-400'>
-              <Lightbulb className='h-5 w-5 shrink-0 text-bitcoin' />
-              {meetupDetails.slogan}
-            </p>
-          </Tile>
-
-          <Tile className='lg:row-span-2' delay={0.1}>
-            <h2 className='display text-3xl text-white'>Detalles del evento</h2>
-            <dl className='mt-6 divide-y divide-white/10'>
-              {details.map((d) => (
-                <div key={d.label} className='py-4 first:pt-0'>
-                  <dt className='text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500'>{d.label}</dt>
-                  <dd className='mt-1 text-white'>{d.value}</dd>
+      {/* ---------- Article + infobox ---------- */}
+      <div className='bg-white py-12 md:py-16'>
+        <div className='wrap grid grid-cols-1 gap-10 lg:grid-cols-[1fr_18rem] lg:gap-12'>
+          {/* Infobox first on phones, right rail on desktop */}
+          <aside className='lg:order-2'>
+            <Reveal className='infobox lg:sticky lg:top-24'>
+              <div className='flex items-center gap-3 p-4'>
+                {organizer && <CommunityAvatar community={organizer} className='h-12 w-12 shrink-0 text-xl ring-gray-100' />}
+                <div className='min-w-0'>
+                  <div className='line-clamp-2 font-black leading-tight text-ink-800'>{meetup.title}</div>
+                  <div className='text-xs text-gray-600'>Meetup Bitcoin</div>
                 </div>
-              ))}
-              <div className='py-4'>
-                <dt className='text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500'>Categorías</dt>
-                <dd className='mt-2 flex flex-wrap gap-2'>
-                  <span className='rounded-full border border-bitcoin/40 bg-bitcoin/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-bitcoin'>
-                    {meetup.category}
-                  </span>
-                  <span className='rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-300'>
-                    {meetup.type}
-                  </span>
-                </dd>
               </div>
-            </dl>
-            <a
-              href={meetup.ticketLink || "#"}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='btn btn-md btn-primary !text-ink-950 mt-4 w-full'
-            >
-              Consigue el billete <ExternalLink className='h-4 w-4' />
-            </a>
-          </Tile>
+              <dl>
+                {facts.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className='border-t border-gray-200 p-4'>
+                <a href={ticket} target='_blank' rel='noopener noreferrer' className='btn btn-sm btn-dark w-full'>
+                  Conseguí tu entrada <ExternalLink className='h-4 w-4' />
+                </a>
+              </div>
+            </Reveal>
+          </aside>
 
-          <Tile delay={0.05}>
-            <h2 className='mb-5 text-xl font-bold text-white'>Qué esperar</h2>
-            <Bullets items={meetupDetails.whatToExpect} />
-          </Tile>
+          <article className='min-w-0 space-y-12 lg:order-1'>
+            <ArticleSection id='acerca' title='Acerca del evento'>
+              <p className='text-xl leading-relaxed text-gray-700'>{meetupDetails.description}</p>
+              <p className='mt-6 flex items-center gap-2 italic text-gray-600'>
+                <Lightbulb className='h-5 w-5 shrink-0 text-ink-800' />
+                {meetupDetails.slogan}
+              </p>
+            </ArticleSection>
 
-          <Tile delay={0.1}>
-            <h2 className='mb-5 text-xl font-bold text-white'>Por qué asistir</h2>
-            <Bullets items={meetupDetails.whyAttend} />
-          </Tile>
+            <ArticleSection id='que-esperar' title='Qué esperar'>
+              <Bullets items={meetupDetails.whatToExpect} />
+            </ArticleSection>
 
-          {meetup.coordinates && (
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.7, ease }}
-              className='lg:col-span-2'
-            >
-              <CommunityMap
-                points={[
-                  {
-                    id: String(meetup.id),
-                    lat: meetup.coordinates.latitude,
-                    lng: meetup.coordinates.longitude,
-                    title: meetup.title,
-                    subtitle: meetup.location,
-                    image: meetupDetails.organizerCommunity.avatarImage,
-                  },
-                ]}
-                maxZoom={12}
-                className='h-[22rem] lg:h-full lg:min-h-[22rem]'
-              />
-            </motion.div>
-          )}
+            <ArticleSection id='por-que-asistir' title='Por qué asistir'>
+              <Bullets items={meetupDetails.whyAttend} />
+            </ArticleSection>
 
-          <Tile delay={0.1} className={meetup.coordinates ? "" : "lg:col-span-3"}>
-            <h2 className='display mb-5 text-3xl text-white'>Organiza</h2>
-            {organizer ? (
-              <CommunityCard community={organizer} compact />
-            ) : (
-              <p className='text-lg font-semibold text-white'>{meetupDetails.organizerCommunity.title}</p>
+            {meetup.coordinates && (
+              <ArticleSection id='mapa' title='Cómo llegar'>
+                <CommunityMap
+                  points={[
+                    {
+                      id: String(meetup.id),
+                      lat: meetup.coordinates.latitude,
+                      lng: meetup.coordinates.longitude,
+                      title: meetup.title,
+                      subtitle: meetup.location,
+                      image: meetupDetails.organizerCommunity.avatarImage,
+                    },
+                  ]}
+                  maxZoom={12}
+                  className='h-[22rem]'
+                />
+              </ArticleSection>
             )}
-            <Link
-              to='/meetups'
-              className='mt-6 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-bitcoin'
-            >
-              <ArrowLeft className='h-4 w-4' /> Volver a Meetups
-            </Link>
-          </Tile>
+
+            <ArticleSection id='organiza' title='Organiza'>
+              {organizer ? (
+                <CommunityCard community={organizer} compact />
+              ) : (
+                <p className='text-lg font-semibold text-ink-800'>{meetupDetails.organizerCommunity.title}</p>
+              )}
+            </ArticleSection>
+
+            <ArticleSection id='ver-tambien' title='Ver también'>
+              <ul className='space-y-2 text-lg'>
+                <li>
+                  <Link to='/meetups' className='link'>
+                    Todos los meetups
+                  </Link>
+                </li>
+                {country && (
+                  <li>
+                    <Link to={`/pais/${country.slug}`} className='link'>
+                      Bitcoin en {country.name}
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <Link to='/communities' className='link'>
+                    Comunidades de Latinoamérica
+                  </Link>
+                </li>
+              </ul>
+            </ArticleSection>
+          </article>
         </div>
-      </section>
+      </div>
 
       <CtaBand
         title='¿Falta tu evento?'
         description='Si conoces un evento Bitcoin que debería estar aquí, compártelo con nosotros.'
-        action={{ label: "Agregar evento", href: ADD_EVENT_URL, external: true }}
+        action={{ label: "Sumá tu evento", href: ADD_EVENT_URL, external: true }}
       />
     </>
   );

@@ -13,7 +13,8 @@ interface HoloCardProps {
 
 /**
  * Collectible-card effect: pointer-driven 3D tilt + holographic foil + specular glare.
- * Pure CSS variables updated on pointermove (no re-renders).
+ * Pure CSS variables updated on pointermove (no re-renders). Light-first: a hairline border and
+ * shadow-sm at rest, shadow-lg on hover (no glows). With reduced motion the card stays flat.
  */
 const HoloCard: React.FC<HoloCardProps> = ({ src, alt, className, orientation = "portrait", children }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ const HoloCard: React.FC<HoloCardProps> = ({ src, alt, className, orientation = 
         ref={ref}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
-        className='group relative overflow-hidden rounded-2xl border border-white/10 bg-ink-800 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)] transition-[transform,box-shadow] duration-300 ease-out hover:shadow-glow-lg'
+        className='group relative overflow-hidden rounded-xl border border-black/10 bg-gray-100 shadow-sm transition-[transform,box-shadow] duration-300 ease-brand hover:shadow-lg'
         style={
           {
             transform: "rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))",
