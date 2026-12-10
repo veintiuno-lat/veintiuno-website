@@ -32,14 +32,16 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, className }) => {
           const isLast = idx === items.length - 1;
           return (
             <li key={`${item.name}-${idx}`} className='flex items-center gap-1.5'>
-              {isLast || !item.url ? (
-                <span className='max-w-[14rem] truncate font-medium text-bitcoin sm:max-w-md' aria-current='page'>
+              {isLast ? (
+                <span className='max-w-[14rem] truncate font-semibold text-foreground sm:max-w-md' aria-current='page'>
                   {item.name}
                 </span>
+              ) : !item.url ? (
+                <span className='text-muted-foreground'>{item.name}</span>
               ) : (
                 <Link
                   to={item.url}
-                  className='text-gray-400 transition-colors hover:text-bitcoin'
+                  className='text-muted-foreground transition-colors duration-200 hover:text-foreground'
                 >
                   {item.name}
                 </Link>
@@ -47,7 +49,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, className }) => {
               {!isLast && (
                 <ChevronRight
                   aria-hidden='true'
-                  className='h-3.5 w-3.5 shrink-0 text-gray-600'
+                  className='h-3.5 w-3.5 shrink-0 text-muted-foreground/60'
                 />
               )}
             </li>

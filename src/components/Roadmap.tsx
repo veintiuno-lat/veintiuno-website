@@ -62,7 +62,7 @@ function Block({ block, index }: { block: TimelineEvent; index: number }) {
           transition={{ duration: 0.6, ease }}
           className={cn(
             "relative z-10 mt-7 h-5 w-5 rounded-[4px] border-2",
-            status === "confirmed" && "border-bitcoin bg-bitcoin shadow-[0_0_20px_4px_rgba(247,147,26,0.55)]",
+            status === "confirmed" && "border-bitcoin bg-bitcoin",
             status === "mining" && "border-bitcoin bg-ink-950",
             status === "mempool" && "border-dashed border-white/25 bg-ink-950"
           )}
@@ -78,7 +78,7 @@ function Block({ block, index }: { block: TimelineEvent; index: number }) {
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.8, ease }}
         className={cn(
-          "group relative mb-10 overflow-hidden rounded-3xl border bg-gradient-to-b from-white/[0.06] to-white/[0.015] transition-colors duration-500 lg:mb-16",
+          "group relative mb-10 overflow-hidden rounded-3xl border bg-ink-800 transition-colors duration-500 lg:mb-16",
           left ? "lg:col-start-1 lg:row-start-1 lg:mr-2" : "lg:col-start-3 lg:row-start-1 lg:ml-2",
           status === "confirmed" && "border-white/[0.08] hover:border-bitcoin/40",
           status === "mining" && "border-bitcoin/50 shadow-glow",
@@ -99,7 +99,7 @@ function Block({ block, index }: { block: TimelineEvent; index: number }) {
         <div className='p-5 md:p-6'>
           <div className='flex flex-wrap items-end justify-between gap-3'>
             <div>
-              <div className='text-xs font-semibold uppercase tracking-[0.2em] text-bitcoin'>
+              <div className='eyebrow'>
                 {block.periodType}
                 {block.periodNumber} · {block.year}
               </div>
@@ -183,9 +183,9 @@ export default function Roadmap() {
   const pct = Math.round((doneTx / totalTx) * 100);
 
   return (
-    <div className='mx-auto max-w-6xl px-5 md:px-8'>
+    <div className='wrap'>
       {/* Chain summary */}
-      <div className='mx-auto mb-16 grid max-w-3xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10'>
+      <div className='mb-16 grid max-w-xl grid-cols-3 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10'>
         {[
           { v: events.length, l: "Bloques" },
           { v: `${doneTx}/${totalTx}`, l: "Hitos" },
@@ -198,7 +198,7 @@ export default function Roadmap() {
         ))}
         <div className='col-span-3 h-1 bg-ink-900'>
           <motion.div
-            className='h-full origin-left bg-gradient-to-r from-bitcoin via-glow to-gold-500'
+            className='h-full origin-left bg-bitcoin'
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: doneTx / totalTx }}
             viewport={{ once: true }}
@@ -213,7 +213,7 @@ export default function Roadmap() {
         <motion.div
           aria-hidden='true'
           style={{ scaleY: fill }}
-          className='absolute bottom-10 left-5 top-0 w-[2px] origin-top -translate-x-1/2 bg-gradient-to-b from-bitcoin via-glow to-bitcoin shadow-[0_0_12px_rgba(247,147,26,0.7)] lg:left-1/2'
+          className='absolute bottom-10 left-5 top-0 w-[2px] origin-top -translate-x-1/2 bg-bitcoin lg:left-1/2'
         />
         {events.map((block, i) => (
           <Block key={`${block.month}-${block.year}`} block={block} index={i} />

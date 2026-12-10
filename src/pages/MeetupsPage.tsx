@@ -13,10 +13,16 @@ import CalendarContainer from "../calendar/components/calendar-container";
 import { getCommunityById } from "../data/communities";
 import { eventMonthYear, eventTime, useCommunityEvents, type CommunityEvent } from "../services/communityEvents";
 import { cn } from "@/lib/utils";
+import { breadcrumbSchema } from "@/lib/schema";
+import { displayClass } from "@/components/brand";
 
 type View = "agenda" | "calendario" | "mapa";
 
 const CONTACT_URL = "https://tally.so/r/mOv75R";
+const crumbs = [
+  { name: "Inicio", url: "/" },
+  { name: "Meetups", url: "/meetups" },
+];
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const views: { id: View; label: string; icon: React.ReactNode }[] = [
@@ -25,26 +31,20 @@ const views: { id: View; label: string; icon: React.ReactNode }[] = [
   { id: "mapa", label: "Mapa", icon: <MapIcon className='h-4 w-4' /> },
 ];
 
-/** Big centered panel for empty / error states. */
+/** Centered panel for empty / error states. */
 const Notice: React.FC<{
   icon: React.ReactNode;
   eyebrow: string;
-  title: React.ReactNode;
+  title: string;
   text: string;
   children?: React.ReactNode;
 }> = ({ icon, eyebrow, title, text, children }) => (
-  <div className='relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.01] px-6 py-20 text-center md:py-24'>
-    <div aria-hidden='true' className='grid-lines absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]' />
-    <div aria-hidden='true' className='absolute -top-32 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.2),transparent)]' />
-    <div className='relative'>
-      <div className='mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-2xl border border-bitcoin/30 bg-bitcoin/10 text-bitcoin shadow-glow'>
-        {icon}
-      </div>
-      <div className='eyebrow mb-6'>{eyebrow}</div>
-      <h2 className='display mx-auto max-w-3xl text-4xl text-white md:text-6xl'>{title}</h2>
-      <p className='mx-auto mt-5 max-w-xl text-lg text-gray-400'>{text}</p>
-      {children && <div className='mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row'>{children}</div>}
-    </div>
+  <div className='card px-6 py-16 text-center md:py-20'>
+    <div className='mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-gray-100 text-ink-800'>{icon}</div>
+    <div className='eyebrow mb-4'>{eyebrow}</div>
+    <h2 className={cn(displayClass(title), "mx-auto max-w-3xl text-4xl text-ink-800 md:text-6xl")}>{title}</h2>
+    <p className='mx-auto mt-5 max-w-xl text-lg text-gray-600'>{text}</p>
+    {children && <div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>{children}</div>}
   </div>
 );
 
@@ -53,14 +53,14 @@ const Skeleton = () => (
     {[0, 1, 2].map((i) => (
       <div
         key={i}
-        className='surface grid grid-cols-1 animate-pulse gap-5 p-3 md:grid-cols-[5rem_14rem_1fr] md:items-center md:gap-6 md:p-4 lg:grid-cols-[6rem_18rem_1fr]'
+        className='card grid animate-pulse grid-cols-1 gap-5 p-3 md:grid-cols-[5rem_14rem_1fr] md:items-center md:gap-6 md:p-4 lg:grid-cols-[6rem_18rem_1fr]'
       >
-        <div className='mx-auto hidden h-16 w-14 rounded-xl bg-white/[0.06] md:block' />
-        <div className='aspect-[16/9] rounded-2xl bg-white/[0.06] md:aspect-[4/3]' />
+        <div className='mx-auto hidden h-16 w-14 rounded-md bg-gray-100 md:block' />
+        <div className='aspect-[16/9] rounded-md bg-gray-100 md:aspect-[4/3]' />
         <div className='space-y-3 px-2 pb-2 md:p-0'>
-          <div className='h-4 w-32 rounded-full bg-white/[0.06]' />
-          <div className='h-7 w-3/4 rounded-lg bg-white/[0.08]' />
-          <div className='h-4 w-1/2 rounded-full bg-white/[0.06]' />
+          <div className='h-4 w-32 rounded-full bg-gray-100' />
+          <div className='h-7 w-3/4 rounded-md bg-gray-200' />
+          <div className='h-4 w-1/2 rounded-full bg-gray-100' />
         </div>
       </div>
     ))}
@@ -136,9 +136,11 @@ const MeetupsPage: React.FC = () => {
           "veintiuno",
         ]}
         url='/meetups'
+        jsonLd={[breadcrumbSchema(crumbs)]}
       />
 
       <PageHero
+        crumbs={crumbs}
         badge='Eventos · LATAM'
         title='Meetups Bitcoin'
         subtitle='Encuentros, talleres y fiestas de las comunidades bitcoiner de Latinoamérica, en vivo desde sus propias agendas.'
@@ -163,19 +165,15 @@ const MeetupsPage: React.FC = () => {
         </a>
       </PageHero>
 
-      <section id='agenda' className='relative scroll-mt-24 pb-24 md:pb-32'>
-        <div className='mx-auto max-w-7xl px-5 md:px-8'>
+      <section id='agenda' className='scroll-mt-16 bg-gray-50 py-16 md:py-24'>
+        <div className='wrap'>
           {status === "loading" ? (
             <Skeleton />
           ) : status === "error" ? (
             <Notice
               icon={<AlertTriangle className='h-7 w-7' />}
               eyebrow='Sin conexión'
-              title={
-                <>
-                  No pudimos cargar <span className='text-gradient'>la agenda</span>
-                </>
-              }
+              title='No pudimos cargar la agenda'
               text='La fuente de eventos no respondió. Probá de nuevo en un rato o mirá la agenda directamente en el sitio de la comunidad.'
             >
               <a href='https://crm.lacrypta.ar/o/la-crypta' target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary'>
@@ -186,11 +184,7 @@ const MeetupsPage: React.FC = () => {
             <Notice
               icon={<CalendarDays className='h-7 w-7' />}
               eyebrow='Agenda'
-              title={
-                <>
-                  Sin eventos <span className='text-gradient'>próximos</span>
-                </>
-              }
+              title='Sin eventos próximos'
               text='Por ahora no hay eventos publicados. Estamos sumando las agendas de más comunidades de la región.'
             >
               <a href={CONTACT_URL} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary'>
@@ -202,11 +196,11 @@ const MeetupsPage: React.FC = () => {
             </Notice>
           ) : (
             <>
-              {/* Toolbar */}
-              <div className='mb-8 flex flex-col gap-3 rounded-3xl border border-white/10 bg-ink-900/95 p-3 lg:flex-row lg:items-center'>
-                <div className='no-scrollbar -mx-3 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-3' role='group' aria-label='Comunidad'>
-                  <button onClick={() => setCommunity("")} aria-pressed={!community} className={cn("chip shrink-0", !community && "chip-active")}>
-                    Todas <span className='text-xs text-gray-400'>{events.length}</span>
+              {/* Filters + view switch */}
+              <div className='mb-10 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+                <div className='no-scrollbar -mx-4 flex min-w-0 items-center gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0' role='group' aria-label='Comunidad'>
+                  <button onClick={() => setCommunity("")} aria-pressed={!community} className={cn("chip-btn shrink-0", !community && "chip-active")}>
+                    Todas <span className='tabular-nums opacity-70'>{events.length}</span>
                   </button>
                   {communityIds.map((id) => {
                     const c = getCommunityById(id);
@@ -216,16 +210,16 @@ const MeetupsPage: React.FC = () => {
                         key={id}
                         onClick={() => setCommunity(community === id ? "" : id)}
                         aria-pressed={community === id}
-                        className={cn("chip shrink-0 py-1 pl-1", community === id && "chip-active")}
+                        className={cn("chip-btn shrink-0 pl-1", community === id && "chip-active")}
                       >
                         <CommunityAvatar community={c} className='h-6 w-6 text-[10px] ring-0' />
                         {c.title}
-                        <span className='text-xs text-gray-400'>{events.filter((e) => e.communityId === id).length}</span>
+                        <span className='tabular-nums opacity-70'>{events.filter((e) => e.communityId === id).length}</span>
                       </button>
                     );
                   })}
                 </div>
-                <div className='flex h-11 shrink-0 self-start rounded-2xl border border-white/10 bg-white/[0.03] p-1 lg:self-auto' role='tablist' aria-label='Vista'>
+                <div className='flex shrink-0 self-start rounded-lg bg-gray-100 p-1 lg:self-auto' role='tablist' aria-label='Vista'>
                   {views.map((v) => (
                     <button
                       key={v.id}
@@ -234,12 +228,12 @@ const MeetupsPage: React.FC = () => {
                       aria-label={v.label}
                       onClick={() => setView(v.id)}
                       className={cn(
-                        "relative flex items-center gap-1.5 rounded-xl px-3 text-sm transition-colors",
-                        view === v.id ? "text-ink-950" : "text-gray-400 hover:text-white"
+                        "relative flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors duration-200",
+                        view === v.id ? "text-ink-800" : "text-gray-600 hover:text-ink-800"
                       )}
                     >
                       {view === v.id && (
-                        <motion.span layoutId='meetups-view-pill' className='absolute inset-0 rounded-xl bg-bitcoin' transition={{ duration: 0.4, ease }} />
+                        <motion.span layoutId='meetups-view-pill' className='absolute inset-0 rounded-md bg-white shadow-sm' transition={{ duration: 0.35, ease }} />
                       )}
                       <span className='relative'>{v.icon}</span>
                       <span className='relative hidden min-[360px]:inline'>{v.label}</span>
@@ -250,35 +244,36 @@ const MeetupsPage: React.FC = () => {
 
               {view === "agenda" ? (
                 <div className='space-y-14'>
-                  {months.map(([month, items]) => (
-                    <div key={month} className='relative md:pl-10'>
-                      <span
-                        aria-hidden='true'
-                        className='absolute bottom-0 left-[0.4375rem] top-3 hidden w-px bg-gradient-to-b from-bitcoin/50 via-white/10 to-transparent md:block'
-                      />
-                      <div className='mb-6 flex items-center gap-3'>
-                        <span
-                          aria-hidden='true'
-                          className='absolute left-0 hidden h-[0.9375rem] w-[0.9375rem] rounded-full border-2 border-bitcoin bg-ink-950 shadow-[0_0_12px_rgba(247,147,26,0.6)] md:block'
-                        />
-                        <h2 className='display text-3xl text-white md:text-5xl'>{month}</h2>
-                        <span className='rounded-full bg-white/10 px-2.5 py-0.5 text-sm text-gray-300'>{items.length}</span>
-                      </div>
-                      <div className='space-y-4'>
-                        {items.map((e, i) => (
-                          <motion.div
-                            key={e.id}
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.2 }}
-                            transition={{ duration: 0.6, delay: i * 0.06, ease }}
-                          >
-                            <EventRow event={e} />
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                  {months.map(([month, items]) => {
+                    const [name, year] = month.split(" de ");
+                    const id = `mes-${month.replace(/\s+/g, "-")}`;
+                    return (
+                      <section key={month} aria-labelledby={id}>
+                        <div className='mb-5 flex items-baseline gap-3 border-b border-gray-200 pb-3'>
+                          <h2 id={id} className={cn(displayClass(name), "scroll-mt-24 text-4xl text-ink-800 md:text-5xl")}>
+                            {name}
+                          </h2>
+                          {year && <span className='text-lg font-semibold text-gray-600'>{year}</span>}
+                          <span className='chip ml-auto shrink-0'>
+                            {items.length} evento{items.length !== 1 ? "s" : ""}
+                          </span>
+                        </div>
+                        <div className='space-y-4'>
+                          {items.map((e, i) => (
+                            <motion.div
+                              key={e.id}
+                              initial={{ opacity: 0, y: 20 }}
+                              whileInView={{ opacity: 1, y: 0 }}
+                              viewport={{ once: true, amount: 0.2 }}
+                              transition={{ duration: 0.5, delay: i * 0.06, ease }}
+                            >
+                              <EventRow event={e} />
+                            </motion.div>
+                          ))}
+                        </div>
+                      </section>
+                    );
+                  })}
                 </div>
               ) : view === "calendario" ? (
                 <CalendarProvider

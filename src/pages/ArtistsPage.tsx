@@ -9,7 +9,7 @@ import { Artist } from "../types/Artist";
 import PageHero from "../components/layout/PageHero";
 import { Flag } from "../components/cards/CommunityCard";
 import { CtaBand } from "../components/ui/Section";
-import { AnimatedCounter } from "../components/motion";
+import { AnimatedCounter, Reveal } from "../components/motion";
 import { cn } from "@/lib/utils";
 
 // NOTE: Original Tally form (https://tally.so/r/nGWKk2) returns 404.
@@ -17,7 +17,6 @@ import { cn } from "@/lib/utils";
 // Contact form (mOv75R) exists but is NOT a verified equivalent for artist submissions.
 const TALLY_URL: string | null = null;
 const CONTACT_URL = "https://tally.so/r/mOv75R";
-const ease = [0.22, 1, 0.36, 1] as const;
 
 const countries = getUniqueCountries();
 const countryCounts = artists.reduce<Record<string, number>>((acc, a) => {
@@ -40,9 +39,8 @@ function AvatarCollage() {
   const reduce = useReducedMotion();
   return (
     <div aria-hidden='true' className='relative mx-auto aspect-square w-full max-w-[20rem] sm:max-w-md'>
-      <div className='absolute inset-[20%] rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.25),transparent)]' />
       <div className='absolute inset-[8%] rounded-full border border-white/[0.06]' />
-      <div className='absolute inset-[24%] rounded-full border border-bitcoin/20' />
+      <div className='absolute inset-[24%] rounded-full border border-white/10' />
       {artists.slice(0, spots.length).map((a, i) => {
         const s = spots[i];
         return (
@@ -57,43 +55,11 @@ function AvatarCollage() {
               decoding='async'
               animate={reduce ? undefined : { y: [0, -10, 0] }}
               transition={{ duration: 5 + i * 0.7, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
-              className={cn(
-                "aspect-square w-full rounded-full object-cover ring-4 ring-ink-950",
-                i === 0 ? "shadow-glow-lg outline outline-2 outline-offset-4 outline-bitcoin/70" : "shadow-2xl"
-              )}
+              className='aspect-square w-full rounded-full bg-ink-800 object-cover shadow-lg ring-4 ring-ink-950'
             />
           </div>
         );
       })}
-    </div>
-  );
-}
-
-/** Avatar wrapped in a progress ring (completed / total cards). */
-function ProgressRing({ value, children }: { value: number; children: React.ReactNode }) {
-  const r = 54;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className='relative h-32 w-32'>
-      <svg
-        viewBox='0 0 120 120'
-        aria-hidden='true'
-        className='absolute inset-0 -rotate-90 transition duration-500 group-hover:drop-shadow-[0_0_10px_rgba(247,147,26,0.8)]'
-      >
-        <circle cx='60' cy='60' r={r} fill='none' stroke='rgba(255,255,255,0.08)' strokeWidth='3' />
-        <circle
-          cx='60'
-          cy='60'
-          r={r}
-          fill='none'
-          stroke='#F7931A'
-          strokeWidth='3'
-          strokeLinecap='round'
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - Math.min(1, value))}
-        />
-      </svg>
-      <div className='absolute inset-2.5 overflow-hidden rounded-full'>{children}</div>
     </div>
   );
 }
@@ -134,7 +100,7 @@ const ArtistsPage: React.FC = () => {
         ]}
       >
         {TALLY_URL ? (
-          <a href={TALLY_URL} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary !text-ink-950'>
+          <a href={TALLY_URL} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary'>
             Sumate como artista <ExternalLink className='h-4 w-4' />
           </a>
         ) : (
@@ -147,50 +113,49 @@ const ArtistsPage: React.FC = () => {
         </a>
       </PageHero>
 
-      <section id='artistas' className='scroll-mt-24 pb-10'>
-        <div className='mx-auto max-w-7xl px-5 md:px-8'>
+      <section id='artistas' aria-labelledby='artistas-titulo' className='scroll-mt-14 bg-gray-50 py-16 md:py-24 lg:scroll-mt-[72px]'>
+        <div className='wrap-wide'>
+          <h2 id='artistas-titulo' className='sr-only'>
+            Directorio de artistas
+          </h2>
           {/* Country chips */}
           <div className='flex flex-wrap items-center gap-2' role='group' aria-label='Filtrar por país'>
             <button
               onClick={() => setSelectedCountry("")}
               aria-pressed={!selectedCountry}
-              className={cn("chip", !selectedCountry && "chip-active")}
+              className={cn("chip-btn", !selectedCountry && "chip-active")}
             >
-              Todos <span className='text-xs text-gray-400'>{artists.length}</span>
+              Todos <span className='text-xs opacity-70'>{artists.length}</span>
             </button>
             {countries.map((c) => (
               <button
                 key={c}
                 onClick={() => setSelectedCountry(selectedCountry === c ? "" : c)}
                 aria-pressed={selectedCountry === c}
-                className={cn("chip", selectedCountry === c && "chip-active")}
+                className={cn("chip-btn", selectedCountry === c && "chip-active")}
               >
                 <Flag country={c} />
                 {c}
-                <span className='text-xs text-gray-400'>{countryCounts[c]}</span>
+                <span className='text-xs opacity-70'>{countryCounts[c]}</span>
               </button>
             ))}
           </div>
 
-          <p aria-live='polite' className='mt-6 text-sm text-gray-400'>
-            <span className='font-semibold text-white'>{filteredArtists.length}</span>{" "}
+          <p aria-live='polite' className='mt-6 text-sm text-gray-600'>
+            <span className='font-extrabold text-ink-800'>{filteredArtists.length}</span>{" "}
             {filteredArtists.length === 1 ? "artista" : "artistas"}
             {selectedCountry && ` en ${selectedCountry}`}
           </p>
 
-          <div className='mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+          <ul className='mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5'>
             {filteredArtists.map((artist, i) => (
-              <motion.div
-                key={artist.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, delay: (i % 4) * 0.06, ease }}
-              >
-                <ArtistCard artist={artist} />
-              </motion.div>
+              <li key={artist.id}>
+                <Reveal distance={20} duration={0.5} delay={(i % 5) * 0.06} className='h-full'>
+                  <ArtistCard artist={artist} />
+                </Reveal>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
@@ -198,49 +163,54 @@ const ArtistsPage: React.FC = () => {
         <CtaBand
           title='Sumate como artista'
           description='Ilustrá la card de una comunidad Bitcoin y llevá tu arte a toda Latinoamérica.'
-          action={{ label: "Postularme", href: TALLY_URL, external: true }}
+          action={{ label: "Postulate", href: TALLY_URL, external: true }}
         />
       ) : (
         <CtaBand
           title='Sumate como artista'
           description='El formulario de artistas está temporalmente no disponible. Contactanos para más información.'
-          action={{ label: "Contacto", href: CONTACT_URL, external: true }}
+          action={{ label: "Contactanos", href: CONTACT_URL, external: true }}
         />
       )}
     </>
   );
 };
 
-const ArtistCard: React.FC<{ artist: Artist }> = ({ artist }) => (
-  <Link
-    to={`/artist/${artist.id}`}
-    className='surface surface-hover group flex h-full flex-col items-center px-6 pb-6 pt-8 text-center hover:-translate-y-1'
-  >
-    <div className='relative'>
-      <ProgressRing value={artist.totalCards ? artist.completedCards / artist.totalCards : 0}>
+/** Portrait card: photo, name, country chip and collection progress. */
+const ArtistCard: React.FC<{ artist: Artist }> = ({ artist }) => {
+  const progress = artist.totalCards ? Math.min(1, artist.completedCards / artist.totalCards) : 0;
+  return (
+    <Link to={`/artist/${artist.id}`} className='card card-hover group flex h-full flex-col overflow-hidden'>
+      {/* Profile art ships as round PNGs: show them as round portraits on a Gray 50 plate. */}
+      <div className='border-b border-gray-200 bg-gray-50 p-5'>
         <img
           src={artist.profileImage}
           alt=''
           loading='lazy'
           decoding='async'
-          className='h-full w-full object-cover transition duration-700 ease-out group-hover:scale-110'
+          className='aspect-square w-full rounded-full object-cover shadow-sm transition duration-700 ease-brand group-hover:scale-105'
         />
-      </ProgressRing>
-      <span className='absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-ink-900 bg-ink-800'>
-        <Flag country={artist.countryName} className='fis !h-full !w-full' />
-      </span>
-    </div>
-    <h3 className='mt-5 max-w-full truncate text-lg font-bold text-white transition-colors group-hover:text-bitcoin'>
-      {artist.username}
-    </h3>
-    <p className='mt-0.5 text-sm text-gray-400'>{artist.countryName}</p>
-    <p className='mt-4 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-gray-300'>
-      <span className='font-display text-sm text-white'>
-        {artist.completedCards}/{artist.totalCards}
-      </span>{" "}
-      cards
-    </p>
-  </Link>
-);
+      </div>
+      <div className='flex flex-1 flex-col p-4'>
+        <h3 className='truncate text-base font-black tracking-tight text-ink-800 md:text-lg'>{artist.username}</h3>
+        <span className='chip mt-2 self-start px-2.5 text-xs'>
+          <Flag country={artist.countryName} />
+          {artist.countryName}
+        </span>
+        <div className='mt-auto pt-4'>
+          <div className='flex items-baseline justify-between text-xs text-gray-600'>
+            <span>Cards</span>
+            <span className='font-display text-sm text-ink-800'>
+              {artist.completedCards}/{artist.totalCards}
+            </span>
+          </div>
+          <div className='mt-1.5 h-1 overflow-hidden rounded-full bg-gray-200' aria-hidden='true'>
+            <div className='h-full rounded-full bg-bitcoin' style={{ width: `${progress * 100}%` }} />
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+};
 
 export default ArtistsPage;

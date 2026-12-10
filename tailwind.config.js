@@ -15,15 +15,19 @@ export default {
   		},
   		colors: {
   			bitcoin: '#F7931A',
-  			'bitcoin-light': '#F7931A',
-  			'bitcoin-dark': '#F7931A',
+  			'bitcoin-light': '#FFA940',
+  			'bitcoin-dark': '#E6820A',
+  			// Small orange text on white (Bitcoin Orange fails contrast there)
+  			'orange-text': '#A85A00',
+  			// Neutral darks from the brand manual: Ink #0A0A0A, Black #171717, Gray 800/700/600
   			ink: {
-  				'950': '#07070A',
-  				'900': '#0C0C11',
-  				'800': '#13131A',
-  				'700': '#1B1B24',
-  				'600': '#262631',
-  				'500': '#3A3A47'
+  				DEFAULT: '#0A0A0A',
+  				'950': '#0A0A0A',
+  				'900': '#111111',
+  				'800': '#171717',
+  				'700': '#262626',
+  				'600': '#404040',
+  				'500': '#525252'
   			},
   			glow: '#FFA940',
   			'custom-black': '#171717',
@@ -301,16 +305,25 @@ export default {
   			}
   		},
   		boxShadow: {
+  			sm: '0 1px 3px rgba(0, 0, 0, 0.1)',
+  			lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
   			minimal: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
   			'minimal-lg': '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
   			'minimal-xl': '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-  			glow: '0 0 0 1px rgba(247,147,26,0.25), 0 20px 60px -20px rgba(247,147,26,0.45)',
+  			glow: '0 12px 28px -8px rgba(247, 147, 26, 0.55)',
   			'glow-lg': '0 0 0 1px rgba(247,147,26,0.35), 0 30px 90px -20px rgba(247,147,26,0.6)'
   		},
+  		// Brand radii: 4 tags, 8 fields, 12 buttons, 16 cards/images/modals (never larger)
   		borderRadius: {
-  			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+  			sm: '4px',
+  			md: '8px',
+  			lg: '12px',
+  			xl: '16px',
+  			'2xl': '16px',
+  			'3xl': '16px'
+  		},
+  		transitionTimingFunction: {
+  			brand: 'cubic-bezier(0.22, 1, 0.36, 1)'
   		}
   	}
   },

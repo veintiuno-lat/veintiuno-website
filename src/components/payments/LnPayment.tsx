@@ -183,75 +183,84 @@ const LnPayment: React.FC<LnPaymentProps> = ({ lightningAddress, npub }) => {
   return (
     <Dialog onOpenChange={(open) => !open && resetFlow()}>
       <DialogTrigger asChild>
-        <button type='button' className='btn btn-sm btn-primary !text-ink-950'>
+        <button type='button' className='btn btn-sm btn-primary'>
           Donar
           <Zap className='h-4 w-4' />
         </button>
       </DialogTrigger>
-      <DialogContent className='sm:max-w-md w-[95vw] max-h-[90vh] flex flex-col rounded-3xl sm:rounded-3xl border-white/10 bg-ink-900 text-white shadow-[0_40px_120px_-30px_rgba(247,147,26,0.35)]'>
-        <DialogHeader className='flex-shrink-0'>
-          <DialogTitle className='flex items-center gap-2 text-xl font-bold text-white'>
-            <Zap className='h-5 w-5 text-bitcoin' />
+      <DialogContent className='flex max-h-[90vh] flex-col sm:max-w-md'>
+        <DialogHeader className='flex-shrink-0 pr-10'>
+          <DialogTitle className='flex items-center gap-2'>
+            <Zap className='h-5 w-5 text-orange-text' />
             Donar con Lightning
           </DialogTitle>
         </DialogHeader>
 
-        <div className='flex-grow overflow-y-auto pr-2'>
+        <div className='flex-grow overflow-y-auto'>
           {step === "input" && (
-            <div className='grid gap-4 p-4'>
-              <label htmlFor='amount' className='text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-400'>
-                Monto en Sats
-              </label>
-              <Input
-                id='amount'
-                type='number'
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder='Ej: 21'
-                className='h-14 rounded-2xl border-white/10 bg-white/[0.04] text-center font-display text-2xl text-white placeholder:text-gray-600 focus-visible:ring-bitcoin focus-visible:ring-offset-0'
-              />
+            <div className='grid gap-4 pt-2'>
+              <div>
+                <label htmlFor='amount' className='field-label'>
+                  Monto en sats
+                </label>
+                <Input
+                  id='amount'
+                  type='number'
+                  inputMode='numeric'
+                  min={1}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder='Ej: 21'
+                  className='h-14 text-center font-display text-2xl'
+                />
+              </div>
 
-              <div className='flex flex-col-reverse sm:flex-row gap-2 mt-4'>
+              <div className='mt-2 flex flex-col-reverse gap-2 sm:flex-row'>
                 <DialogClose asChild>
                   <button type='button' className='btn btn-md btn-secondary flex-1'>
                     Cancelar
                   </button>
                 </DialogClose>
-                <button type='button' onClick={handleGenerateInvoice} className='btn btn-md btn-primary !text-ink-950 flex-1'>
-                  Generar Factura
+                <button type='button' onClick={handleGenerateInvoice} className='btn btn-md btn-primary flex-1'>
+                  Generar factura
                 </button>
               </div>
             </div>
           )}
 
           {step === "loading" && (
-            <div className='flex flex-col items-center justify-center p-8 gap-4'>
+            <div className='flex flex-col items-center justify-center gap-4 p-8' role='status'>
               <Loader2 className='h-12 w-12 animate-spin text-bitcoin' />
-              <p className='text-gray-400'>Generando factura...</p>
+              <p className='text-gray-600'>Generando factura...</p>
             </div>
           )}
 
           {step === "waiting" && invoice && (
-            <div className='flex flex-col items-center justify-center p-4 gap-4'>
-              <div className='flex items-center gap-2 text-gray-400'>
-                <Loader2 className='h-4 w-4 animate-spin text-bitcoin' />
-                <span>Esperando pago...</span>
+            <div className='flex flex-col items-center justify-center gap-4 pt-2'>
+              <div className='chip' role='status'>
+                <Loader2 className='h-4 w-4 animate-spin text-orange-text' />
+                Esperando pago...
               </div>
-              <div className='flex-shrink-0 mt-2 rounded-2xl bg-white p-3 shadow-glow'>
+              <div className='flex-shrink-0 rounded-xl border border-[#D9D9D9] bg-white p-3 shadow-sm'>
                 <QRCodeSVG value={invoice} size={220} level={"H"} />
               </div>
-              <div className='w-full relative mt-4'>
+              <div className='relative w-full'>
+                <label htmlFor='ln-invoice' className='sr-only'>
+                  Factura Lightning
+                </label>
                 <textarea
+                  id='ln-invoice'
                   readOnly
                   value={invoice}
-                  className='w-full p-3 pr-10 border border-white/10 rounded-2xl bg-white/[0.04] text-xs text-gray-300 resize-none font-mono focus:outline-none focus:border-bitcoin/60'
+                  className='field h-auto resize-none py-2.5 pr-12 font-mono text-xs text-gray-700'
                   rows={4}
                 />
                 <Button
                   variant='ghost'
                   size='icon'
                   onClick={handleCopy}
-                  className='absolute top-1/2 right-1 -translate-y-1/2 text-gray-400 hover:bg-white/10 hover:text-bitcoin'
+                  aria-label='Copiar factura'
+                  className='absolute right-1 top-[calc(50%-22px)]'
                 >
                   <Copy className='h-4 w-4' />
                 </Button>
@@ -259,25 +268,19 @@ const LnPayment: React.FC<LnPaymentProps> = ({ lightningAddress, npub }) => {
               <div className='w-full text-center'>
                 {npub && signer && (
                   <>
-                    <div className='flex items-center my-1'>
-                      <Separator className='flex-1 bg-white/10' />
-                      <span className='px-4 text-sm text-gray-500'>
-                        ó
-                      </span>
-                      <Separator className='flex-1 bg-white/10' />
+                    <div className='my-1 flex items-center'>
+                      <Separator className='flex-1' />
+                      <span className='px-4 text-sm text-gray-500'>ó</span>
+                      <Separator className='flex-1' />
                     </div>
                     <button
                       type='button'
                       onClick={handleZap}
-                      className='btn btn-md btn-primary !text-ink-950 w-full mt-4'
+                      className='btn btn-md btn-primary mt-4 w-full'
                       disabled={isLoading}
                     >
-                      {isLoading ? (
-                        <Loader2 className='h-4 w-4 animate-spin' />
-                      ) : (
-                        <Zap className='h-4 w-4' />
-                      )}
-                      ZAPEAR
+                      {isLoading ? <Loader2 className='h-4 w-4 animate-spin' /> : <Zap className='h-4 w-4' />}
+                      Zapear
                     </button>
                   </>
                 )}
@@ -286,28 +289,24 @@ const LnPayment: React.FC<LnPaymentProps> = ({ lightningAddress, npub }) => {
           )}
 
           {step === "success" && (
-            <div className='flex flex-col items-center justify-center p-8 gap-4 text-center'>
-              <CheckCircle2 className='h-16 w-16 text-bitcoin drop-shadow-[0_0_18px_rgba(247,147,26,0.6)]' />
-              <h3 className='display text-3xl text-white'>¡Pago Recibido!</h3>
-              <p className='text-gray-400'>
-                Gracias por tu donación de {amount} sats.
-              </p>
+            <div className='flex flex-col items-center justify-center gap-4 p-8 text-center' role='status'>
+              <CheckCircle2 className='h-16 w-16 text-teal-600' />
+              <h3 className='display-alt text-3xl text-ink-800'>¡Pago recibido!</h3>
+              <p className='text-gray-600'>Gracias por tu donación de {amount} sats.</p>
               <DialogClose asChild>
-                <button type='button' className='btn btn-md btn-primary !text-ink-950 mt-4'>Cerrar</button>
+                <button type='button' className='btn btn-md btn-dark mt-4'>
+                  Cerrar
+                </button>
               </DialogClose>
             </div>
           )}
 
           {step === "error" && (
-            <div className='flex flex-col items-center justify-center p-8 gap-4 text-center'>
-              <AlertCircle className='h-12 w-12 text-red-400' />
-              <p className='font-semibold text-white'>Error</p>
-              <p className='text-sm text-gray-400'>{errorMessage}</p>
-              <button
-                type='button'
-                onClick={resetFlow}
-                className='btn btn-md btn-secondary mt-4 w-full sm:w-auto'
-              >
+            <div className='flex flex-col items-center justify-center gap-4 p-8 text-center' role='alert'>
+              <AlertCircle className='h-12 w-12 text-coral-700' />
+              <p className='font-semibold text-ink-800'>Error</p>
+              <p className='text-sm text-gray-600'>{errorMessage}</p>
+              <button type='button' onClick={resetFlow} className='btn btn-md btn-secondary mt-4 w-full sm:w-auto'>
                 Reintentar
               </button>
             </div>

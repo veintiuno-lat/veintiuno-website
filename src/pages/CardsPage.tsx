@@ -17,8 +17,7 @@ import { AnimatedCounter } from "../components/motion";
 const TALLY_URL: string | null = null;
 const CONTACT_URL = "https://tally.so/r/mOv75R";
 
-const selectClass =
-  "h-11 w-full min-w-0 rounded-2xl border border-white/10 bg-ink-800 px-3 text-sm text-gray-200 focus:border-bitcoin/60 focus:outline-none sm:w-60";
+const selectClass = "field min-w-0 sm:w-64";
 
 // Hero wall: 12 cards split into 3 drifting columns
 const wallColumns = [0, 1, 2].map((i) => cards.slice(0, 12).filter((_, j) => j % 3 === i));
@@ -47,7 +46,6 @@ function CardWall() {
       aria-hidden='true'
       className='relative h-[22rem] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_72%)] [perspective:1400px] md:h-[34rem]'
     >
-      <div className='absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.25),transparent)]' />
       <motion.div
         className='absolute left-1/2 top-1/2 grid w-[38rem] grid-cols-3 gap-4 md:w-[46rem]'
         style={{ x: "-50%", y: "-50%", rotateX, rotateY, rotateZ: 8 }}
@@ -173,8 +171,8 @@ const CardsPage: React.FC = () => {
         ]}
       >
         {TALLY_URL ? (
-          <a href={TALLY_URL} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary !text-ink-950'>
-            Diseña tu tarjeta <ExternalLink className='h-4 w-4' />
+          <a href={TALLY_URL} target='_blank' rel='noopener noreferrer' className='btn btn-md btn-primary'>
+            Diseñá tu tarjeta <ExternalLink className='h-4 w-4' />
           </a>
         ) : (
           <span className='btn btn-md btn-secondary cursor-not-allowed opacity-60' title='Formulario temporalmente no disponible'>
@@ -186,11 +184,14 @@ const CardsPage: React.FC = () => {
         </a>
       </PageHero>
 
-      <section id='galeria' className='relative scroll-mt-24 pb-10'>
+      <section id='galeria' aria-labelledby='galeria-titulo' className='relative scroll-mt-14 bg-gray-50 pb-20 pt-8 md:pb-28 lg:scroll-mt-[72px]'>
+        <h2 id='galeria-titulo' className='sr-only'>
+          Galería
+        </h2>
         {/* Toolbar */}
-        <div className='sticky top-[4.5rem] z-30 md:top-20'>
-          <div className='mx-auto max-w-7xl px-3 md:px-8'>
-            <div className='flex flex-col gap-2 rounded-3xl border border-white/10 bg-ink-900/95 p-3 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)] sm:flex-row sm:items-center'>
+        <div className='sticky top-14 z-30 lg:top-[72px]'>
+          <div className='wrap-wide'>
+            <div className='card flex flex-col gap-2 bg-white/95 p-3 backdrop-blur-md sm:flex-row sm:items-center'>
               <select
                 aria-label='Filtrar por comunidad'
                 value={selectedCommunity}
@@ -218,12 +219,12 @@ const CardsPage: React.FC = () => {
                 ))}
               </select>
               <div className='flex items-center justify-between gap-3 px-1 sm:ml-auto'>
-                <p aria-live='polite' className='text-sm text-gray-400'>
-                  <span className='font-semibold text-white'>{filteredCards.length}</span>{" "}
+                <p aria-live='polite' className='text-sm text-gray-600'>
+                  <span className='font-extrabold text-ink-800'>{filteredCards.length}</span>{" "}
                   {filteredCards.length === 1 ? "card" : "cards"}
                 </p>
                 {hasFilters && (
-                  <button onClick={clearFilters} className='chip shrink-0'>
+                  <button onClick={clearFilters} className='chip-btn shrink-0'>
                     <X className='h-4 w-4' /> Limpiar
                   </button>
                 )}
@@ -232,7 +233,7 @@ const CardsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className='mx-auto mt-8 max-w-7xl px-5 md:px-8'>
+        <div className='wrap-wide mt-8 md:mt-10'>
           {/* Selected community / artist */}
           {hasFilters && (
             <div className='mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2'>
@@ -242,9 +243,9 @@ const CardsPage: React.FC = () => {
           )}
 
           {filteredCards.length === 0 ? (
-            <div className='surface flex flex-col items-center gap-4 px-6 py-20 text-center'>
-              <p className='display text-4xl text-white'>Sin resultados</p>
-              <p className='max-w-md text-gray-400'>No hay cards con esos filtros.</p>
+            <div className='card flex flex-col items-center gap-4 px-6 py-20 text-center'>
+              <p className='display text-4xl text-ink-800'>Sin resultados</p>
+              <p className='max-w-md text-gray-600'>No hay cards con esos filtros.</p>
               <button onClick={clearFilters} className='btn btn-sm btn-secondary'>
                 Limpiar filtros
               </button>
@@ -257,15 +258,15 @@ const CardsPage: React.FC = () => {
 
       {TALLY_URL ? (
         <CtaBand
-          title='Diseña tu tarjeta'
+          title='Diseñá tu tarjeta'
           description='¿Sos artista? Ilustrá la card de una comunidad Bitcoin de tu región.'
-          action={{ label: "Postularme", href: TALLY_URL, external: true }}
+          action={{ label: "Postulate", href: TALLY_URL, external: true }}
         />
       ) : (
         <CtaBand
-          title='Diseña tu tarjeta'
+          title='Diseñá tu tarjeta'
           description='El formulario de artistas está temporalmente no disponible. Contactanos para más información.'
-          action={{ label: "Contacto", href: CONTACT_URL, external: true }}
+          action={{ label: "Contactanos", href: CONTACT_URL, external: true }}
         />
       )}
     </>

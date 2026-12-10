@@ -218,6 +218,7 @@ export const communities: Community[] = [
     country: "Argentina",
     city: "Resistencia, Chaco",
     avatarImage: "/images/community-images/bitcoin-nea.jpg",
+    backgroundImage: "/images/community-images/bitcoin-nea-bg.jpg",
     cruzade: true,
     squadId: "escuadroncillo",
   },
@@ -436,7 +437,7 @@ export const getCommunitiesByIds = (ids: string[]): Community[] => {
 
 export const getCommunityDomain = (community: Community): string | null => {
   try {
-    const url = new URL(community.link);
+    const url = new URL(community.link ?? "");
     return url.hostname.replace(/^www\./, "");
   } catch {
     return null;

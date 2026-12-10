@@ -1,21 +1,18 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ExternalLink, Github, Instagram, Shield, Sword } from "lucide-react";
+import { ArrowLeft, ExternalLink, Github, Instagram, Shield, Sword } from "lucide-react";
 import SEOHead from "../components/seo/SEOHead";
+import PageHero from "../components/layout/PageHero";
 import { getSoldierById, getSoldiersBySquad } from "../data/soldiers";
 import { getSquadById } from "../data/squads";
 import { getCommunitiesByIds } from "../data/communities";
 import type { Soldier } from "../types/Squad";
 import { breadcrumbSchema, soldierPersonSchema } from "@/lib/schema";
-import Breadcrumbs from "../components/Breadcrumbs";
 import CommunityCard from "../components/cards/CommunityCard";
-import { SectionHeader } from "../components/ui/Section";
+import { Reveal, Stagger, StaggerItem } from "../components/motion";
 import { NostrIcon } from "../components/icons/nostr";
 import { X as XIcon } from "../components/icons/x";
 import { cn } from "@/lib/utils";
-
-const ease = [0.22, 1, 0.36, 1] as const;
 
 const socials = [
   { key: "website", label: "Website", Icon: ExternalLink },
@@ -25,17 +22,14 @@ const socials = [
   { key: "github", label: "Github", Icon: Github },
 ] as const;
 
-/** Soldier photo with an initial-letter gradient fallback (most soldier images are not uploaded yet). */
+/** Soldier photo; the shared placeholder (or a broken image) becomes an initial monogram. */
 function SoldierAvatar({ soldier, className, eager }: { soldier: Soldier; className?: string; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
-  return failed ? (
+  return failed || soldier.profileImage.endsWith("soldier-placeholder.png") ? (
     <span
       role='img'
       aria-label={soldier.username}
-      className={cn(
-        "flex items-center justify-center rounded-full bg-gradient-to-br from-bitcoin to-amber-300 font-display text-ink-950",
-        className
-      )}
+      className={cn("flex items-center justify-center rounded-full bg-ink-800 font-display text-white", className)}
     >
       {soldier.username.charAt(0).toUpperCase()}
     </span>
@@ -46,7 +40,7 @@ function SoldierAvatar({ soldier, className, eager }: { soldier: Soldier; classN
       loading={eager ? undefined : "lazy"}
       decoding='async'
       onError={() => setFailed(true)}
-      className={cn("rounded-full object-cover", className)}
+      className={cn("rounded-full bg-gray-100 object-cover", className)}
     />
   );
 }
@@ -58,10 +52,10 @@ const SoldierPage: React.FC = () => {
 
   if (!soldier) {
     return (
-      <section className='flex min-h-[80vh] items-center justify-center px-5 pt-28'>
-        <div className='text-center'>
-          <h1 className='display text-[clamp(2rem,10.5vw,3rem)] text-white md:text-7xl'>Soldado no encontrado</h1>
-          <p className='mt-4 text-gray-400'>El soldado que buscás no existe.</p>
+      <section className='bg-white py-24 md:py-32'>
+        <div className='wrap text-center'>
+          <h1 className='display text-[clamp(2rem,10.5vw,3rem)] text-ink-800 md:text-7xl'>Soldado no encontrado</h1>
+          <p className='mt-4 text-gray-600'>El soldado que buscás no existe.</p>
           <Link to='/army' className='btn btn-md btn-secondary mt-8'>
             <ArrowLeft className='h-4 w-4' /> Volver al ejército
           </Link>
@@ -71,10 +65,11 @@ const SoldierPage: React.FC = () => {
   }
 
   const squad = getSquadById(soldier.squadId);
-  const squadMembers = squad ? getSoldiersBySquad(squad.id) : [];
+  const squadMates = squad ? getSoldiersBySquad(squad.id).filter((m) => m.id !== soldier.id) : [];
   const supportedCommunities = squad?.communities ? getCommunitiesByIds(squad.communities) : [];
   const leader = soldier.role === "Squad Leader";
   const RoleIcon = leader ? Sword : Shield;
+  const roleLabel = leader ? "Líder de squad" : "Soldado";
   const links = socials.filter((s) => soldier.socialLinks?.[s.key]);
 
   const crumbs = [
@@ -91,185 +86,165 @@ const SoldierPage: React.FC = () => {
         keywords={[soldier.username, "soldado bitcoin", "ejército veintiuno", "cruzada bitcoiner", soldier.countryName.toLowerCase()]}
         url={`/soldier/${soldier.id}`}
         image={`/og/soldier/${soldier.id}.jpg`}
-        type="website"
+        type='website'
         jsonLd={[soldierPersonSchema(soldier), breadcrumbSchema(crumbs)]}
       />
 
-      {/* Profile header */}
-      <section className='relative isolate overflow-hidden pb-16 pt-28 md:pb-24'>
-        <div aria-hidden='true' className='absolute -left-40 -top-40 -z-10 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.12),transparent)]' />
-        <div
-          aria-hidden='true'
-          className='grid-lines grain absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_60%_at_30%_40%,black_20%,transparent_75%)]'
-        />
-        <div className='mx-auto max-w-7xl px-5 md:px-8'>
-          <Breadcrumbs items={crumbs} />
+      <PageHero
+        badge={roleLabel}
+        title={soldier.username}
+        crumbs={crumbs}
+        icon={<SoldierAvatar soldier={soldier} eager className='h-20 w-20 text-3xl ring-2 ring-white/20 md:h-24 md:w-24 md:text-4xl' />}
+        subtitle={
+          <span className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+            <span className='inline-flex items-center gap-2'>
+              <span className={`fi fi-${soldier.country} rounded-[2px]`} aria-hidden='true' />
+              {soldier.countryName}
+            </span>
+            {squad && (
+              <>
+                <span aria-hidden='true'>·</span>
+                <Link to={`/squad/${squad.id}`} className='link'>
+                  {squad.name}
+                </Link>
+              </>
+            )}
+          </span>
+        }
+      />
 
-          <div className='mt-12 flex flex-col items-center gap-10 text-center md:flex-row md:items-center md:text-left'>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, ease }}
-              className='relative shrink-0'
-            >
-              <div aria-hidden='true' className='absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(247,147,26,0.5),transparent)]' />
-              <SoldierAvatar
-                soldier={soldier}
-                eager
-                className='relative h-40 w-40 text-7xl ring-4 ring-bitcoin shadow-glow-lg md:h-52 md:w-52 md:text-8xl'
-              />
-              <span
-                className={`fi fi-${soldier.country} absolute bottom-2 right-2 rounded-[3px] text-3xl shadow-lg ring-2 ring-ink-950 md:bottom-4 md:right-4`}
-                aria-hidden='true'
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.15, ease }}
-              className='min-w-0'
-            >
-              <div className='eyebrow mb-5'>
-                <RoleIcon className='h-3.5 w-3.5' />
-                {leader ? "Líder de squad" : "Soldado"}
+      {/* Profile: infobox + bio + communities */}
+      <section className='bg-white py-16 md:py-24'>
+        <div className='wrap grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]'>
+          <Reveal distance={20} duration={0.5} className='lg:sticky lg:top-24 lg:order-2'>
+            <aside className='infobox' aria-label={`Ficha de ${soldier.username}`}>
+              <div className='flex flex-col items-center gap-3 bg-gray-50 px-4 py-6 text-center'>
+                <SoldierAvatar soldier={soldier} eager className='h-28 w-28 text-5xl' />
+                <div className='text-lg font-black tracking-tight text-ink-800'>{soldier.username}</div>
               </div>
-              <h1 className='display break-words text-6xl text-white md:text-8xl'>{soldier.username}</h1>
-              <p className='mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-gray-400 md:justify-start'>
-                <span className='inline-flex items-center gap-2 capitalize'>
-                  <span className={`fi fi-${soldier.country} rounded-[2px]`} aria-hidden='true' />
-                  {soldier.countryName}
-                </span>
-                {squad && (
-                  <>
-                    <span aria-hidden='true'>·</span>
-                    <Link to={`/squad/${squad.id}`} className='font-semibold text-bitcoin hover:text-glow'>
-                      {squad.name}
-                    </Link>
-                  </>
-                )}
-              </p>
-
-              {links.length > 0 && (
-                <div className='mt-7 flex flex-wrap justify-center gap-3 md:justify-start'>
-                  {links.map(({ key, label, Icon }) => (
-                    <a
-                      key={key}
-                      href={soldier.socialLinks![key]}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      title={label}
-                      aria-label={label}
-                      className='flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-gray-200 transition hover:-translate-y-0.5 hover:border-bitcoin hover:text-bitcoin hover:shadow-glow'
-                    >
-                      <Icon className='h-5 w-5' />
-                    </a>
-                  ))}
+              <dl>
+                <div>
+                  <dt>Rol</dt>
+                  <dd className='inline-flex items-center gap-1.5'>
+                    <RoleIcon className='h-4 w-4 shrink-0' strokeWidth={2} aria-hidden='true' />
+                    {roleLabel}
+                  </dd>
                 </div>
+                <div>
+                  <dt>Squad</dt>
+                  <dd>
+                    {squad ? (
+                      <Link to={`/squad/${squad.id}`} className='link'>
+                        {squad.name}
+                      </Link>
+                    ) : (
+                      soldier.squadId
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>País</dt>
+                  <dd className='inline-flex items-center gap-2'>
+                    <span className={`fi fi-${soldier.country} rounded-[2px]`} aria-hidden='true' />
+                    {soldier.countryName}
+                  </dd>
+                </div>
+                {links.length > 0 && (
+                  <div>
+                    <dt>Redes</dt>
+                    <dd className='flex flex-wrap gap-2'>
+                      {links.map(({ key, label, Icon }) => (
+                        <a
+                          key={key}
+                          href={soldier.socialLinks![key]}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          title={label}
+                          aria-label={label}
+                          className='flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 text-gray-700 transition-colors duration-200 hover:border-gray-400 hover:text-ink-800'
+                        >
+                          <Icon className='h-5 w-5' />
+                        </a>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </aside>
+          </Reveal>
+
+          <div className='min-w-0 lg:order-1'>
+            <Reveal distance={20} duration={0.5}>
+              <h2 id='bio' className='scroll-mt-28 text-3xl font-black tracking-tight text-ink-800'>
+                Bio
+              </h2>
+              <p className='mt-4 text-lg leading-relaxed text-gray-700'>
+                {soldier.bio ||
+                  `${soldier.username} es un soldado especializado en el ejército Veintiuno, contribuyendo con su experiencia y dedicación a la misión de promover Bitcoin en América Latina.`}
+              </p>
+            </Reveal>
+
+            <div className='mt-14 border-t border-gray-200 pt-10'>
+              <div className='eyebrow mb-3'>Comunidades apoyadas</div>
+              <h2 id='comunidades' className='scroll-mt-28 text-3xl font-black tracking-tight text-ink-800'>
+                Por quién pelea
+              </h2>
+              {squad && <p className='mt-2 text-gray-600'>Las comunidades que acompaña {squad.name}.</p>}
+              {supportedCommunities.length > 0 ? (
+                <Stagger className='mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2' stagger={0.06}>
+                  {supportedCommunities.map((community) => (
+                    <StaggerItem key={community.id} distance={20}>
+                      <CommunityCard community={community} />
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              ) : (
+                <p className='card mt-6 px-6 py-10 text-center text-gray-600'>Este soldado no tiene comunidades asignadas actualmente.</p>
               )}
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Bio + squad */}
-      <section className='pb-24 md:pb-32'>
-        <div className='mx-auto grid grid-cols-1 max-w-7xl gap-5 px-5 md:px-8 lg:grid-cols-[1.5fr_1fr]'>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, ease }}
-            className='surface p-8 md:p-10'
-          >
-            <div className='eyebrow mb-6'>Bio</div>
-            <p className='text-lg leading-relaxed text-gray-300'>
-              {soldier.bio ||
-                `${soldier.username} es un soldado especializado en el ejército Veintiuno, contribuyendo con su experiencia y dedicación a la misión de promover Bitcoin en América Latina.`}
-            </p>
-          </motion.div>
-
-          {squad && (
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.08, ease }}
-            >
-              <Link to={`/squad/${squad.id}`} className='surface surface-hover group block h-full overflow-hidden hover:-translate-y-1'>
-                <div className='relative h-24 overflow-hidden'>
-                  <img
-                    src={squad.profileImage}
-                    alt=''
-                    loading='lazy'
-                    decoding='async'
-                    className='h-full w-full scale-150 object-cover opacity-50 blur-2xl transition duration-700 group-hover:scale-[1.8] group-hover:opacity-70'
-                  />
-                  <div className='absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent' />
-                </div>
-                <div className='relative px-6 pb-6'>
-                  <img
-                    src={squad.profileImage}
-                    alt={squad.name}
-                    loading='lazy'
-                    decoding='async'
-                    className='-mt-10 h-20 w-20 rounded-full object-cover ring-4 ring-ink-950 transition duration-500 group-hover:scale-105 group-hover:shadow-glow'
-                  />
-                  <div className='mt-4 text-[11px] uppercase tracking-[0.18em] text-gray-500'>Su squad</div>
-                  <h2 className='display mt-1 text-3xl text-white transition-colors group-hover:text-bitcoin'>{squad.name}</h2>
-                  <p className='mt-2 flex items-center gap-1.5 text-sm text-gray-400'>
-                    <Sword className='h-4 w-4 text-bitcoin' strokeWidth={1.75} />
-                    Líder <span className='font-medium text-gray-200'>{squad.leader}</span>
-                  </p>
-                  <div className='mt-6 flex items-center justify-between border-t border-white/[0.07] pt-5'>
-                    <div className='flex items-center gap-2'>
-                      <div className='flex -space-x-2'>
-                        {squadMembers.slice(0, 5).map((m) => (
-                          <SoldierAvatar key={m.id} soldier={m} className='h-8 w-8 text-xs ring-2 ring-ink-900' />
-                        ))}
-                      </div>
-                      <span className='text-sm text-gray-400'>{squadMembers.length} soldados</span>
-                    </div>
-                    <span className='inline-flex items-center gap-1 text-sm font-semibold text-bitcoin'>
-                      Ver squad <ArrowRight className='h-4 w-4 transition-transform group-hover:translate-x-1' />
-                    </span>
-                  </div>
-                </div>
+      {/* See also: same squad */}
+      {squad && (
+        <section className='border-t border-gray-200 bg-gray-50 py-12 md:py-16'>
+          <div className='wrap'>
+            <h2 id='ver-tambien' className='scroll-mt-28 text-2xl font-black tracking-tight text-ink-800'>
+              Ver también
+            </h2>
+            <p className='mt-1 text-gray-600'>
+              Más soldados de{" "}
+              <Link to={`/squad/${squad.id}`} className='link'>
+                {squad.name}
               </Link>
-            </motion.div>
-          )}
-        </div>
-      </section>
-
-      {/* Supported communities */}
-      <section className='border-t border-white/[0.06] py-24 md:py-32'>
-        <div className='mx-auto max-w-7xl px-5 md:px-8'>
-          <SectionHeader
-            eyebrow='Comunidades apoyadas'
-            title='Por quién pelea'
-            description={squad ? `Las comunidades que acompaña ${squad.name}.` : undefined}
-          />
-          {supportedCommunities.length > 0 ? (
-            <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
-              {supportedCommunities.map((community, i) => (
-                <motion.div
-                  key={community.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.6, delay: (i % 4) * 0.06, ease }}
-                >
-                  <CommunityCard community={community} />
-                </motion.div>
-              ))}
-            </div>
-          ) : (
-            <p className='surface px-6 py-16 text-center text-gray-400'>
-              Este soldado no tiene comunidades asignadas actualmente.
+              .
             </p>
-          )}
-        </div>
-      </section>
+            <ul className='mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+              {squadMates.map((m) => {
+                const mateLeader = m.role === "Squad Leader";
+                return (
+                  <li key={m.id}>
+                    <Link to={`/soldier/${m.id}`} className='card card-hover group flex items-center gap-3 p-3'>
+                      <SoldierAvatar soldier={m} className='h-11 w-11 shrink-0 text-lg' />
+                      <div className='min-w-0 flex-1'>
+                        <div className='truncate font-extrabold text-ink-800'>{m.username}</div>
+                        <div className='truncate text-sm text-gray-600'>{mateLeader ? "Líder de squad" : "Soldado"}</div>
+                      </div>
+                      <span className={`fi fi-${m.country} shrink-0 rounded-[2px]`} aria-hidden='true' />
+                    </Link>
+                  </li>
+                );
+              })}
+              <li>
+                <Link to='/army' className='card card-hover flex h-full min-h-[4.25rem] items-center gap-3 p-3 font-semibold text-ink-800'>
+                  <ArrowLeft className='h-4 w-4 shrink-0' aria-hidden='true' /> Todo el ejército
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </section>
+      )}
     </>
   );
 };
